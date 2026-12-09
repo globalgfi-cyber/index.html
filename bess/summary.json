@@ -1,0 +1,190 @@
+{
+ "meta": {
+  "generated": "2026-12-09T20:19:10Z",
+  "sources": {
+   "US": {
+    "name": "U.S. Energy Information Administration (EIA), Form EIA-860M",
+    "url": "https://www.eia.gov/electricity/data/eia860m/",
+    "licence": "Public domain (U.S. Government work)",
+    "licence_url": "https://www.eia.gov/about/copyrights_reuse.php",
+    "file": "https://www.eia.gov/electricity/data/eia860m/xls/october_generator2026.xlsx",
+    "records": 1577
+   },
+   "GB": {
+    "name": "UK Department for Energy Security and Net Zero, Renewable Energy Planning Database (REPD)",
+    "url": "https://www.gov.uk/government/publications/renewable-energy-planning-database-monthly-extract",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "file": "https://assets.publishing.service.gov.uk/media/6af42ff0a4004bdbe54e54a5/REPD_Publication_Q3_2026.csv",
+    "records": 1705
+   }
+  },
+  "countries": {
+   "US": "United States",
+   "GB": "United Kingdom"
+  },
+  "status_labels": {
+   "operational": "Operational",
+   "construction": "Under construction",
+   "consented": "Consented",
+   "planning": "In planning"
+  },
+  "notes": [
+   "Capacity is nameplate power capacity in MW (AC). Energy capacity (MWh) is reported by EIA for operating US systems only.",
+   "US records are EIA generator entries merged to plant level. UK records are REPD sites; superseded ('Revised'), refused, withdrawn, expired and abandoned applications are excluded.",
+   "UK REPD covers projects of 150 kW and above that require planning permission; very small systems are not included."
+  ]
+ },
+ "countries": {
+  "GB": {
+   "projects": 1705,
+   "mw": {
+    "operational": 5791.1,
+    "construction": 10590.6,
+    "consented": 79762.9,
+    "planning": 37637.5
+   },
+   "count": {
+    "operational": 159,
+    "construction": 101,
+    "consented": 1076,
+    "planning": 369
+   },
+   "operational_mwh": null,
+   "avg_duration_h": null,
+   "avg_operational_mw": 36.4
+  },
+  "US": {
+   "projects": 1577,
+   "mw": {
+    "operational": 56772.2,
+    "construction": 25314.7,
+    "consented": 5387.4,
+    "planning": 33964.9
+   },
+   "count": {
+    "operational": 1107,
+    "construction": 234,
+    "consented": 39,
+    "planning": 197
+   },
+   "operational_mwh": 156494.1,
+   "avg_duration_h": 2.8,
+   "avg_operational_mw": 51.3
+  }
+ },
+ "growth": [
+  {
+   "year": 2011,
+   "US": 0.8
+  },
+  {
+   "year": 2012,
+   "US": 63.5
+  },
+  {
+   "year": 2013,
+   "GB": 2.3,
+   "US": 36.0
+  },
+  {
+   "year": 2014,
+   "GB": 5.8,
+   "US": 21.0
+  },
+  {
+   "year": 2015,
+   "GB": 0.6,
+   "US": 69.4
+  },
+  {
+   "year": 2016,
+   "GB": 25.4,
+   "US": 212.2
+  },
+  {
+   "year": 2017,
+   "GB": 130.5,
+   "US": 117.6
+  },
+  {
+   "year": 2018,
+   "GB": 387.2,
+   "US": 220.4
+  },
+  {
+   "year": 2019,
+   "GB": 159.2,
+   "US": 206.6
+  },
+  {
+   "year": 2020,
+   "GB": 280.7,
+   "US": 585.0
+  },
+  {
+   "year": 2021,
+   "GB": 363.1,
+   "US": 3576.8
+  },
+  {
+   "year": 2022,
+   "GB": 578.7,
+   "US": 4214.4
+  },
+  {
+   "year": 2023,
+   "GB": 913.2,
+   "US": 6866.1
+  },
+  {
+   "year": 2024,
+   "GB": 667.6,
+   "US": 11244.0
+  },
+  {
+   "year": 2025,
+   "GB": 881.0,
+   "US": 16249.4
+  },
+  {
+   "year": 2026,
+   "GB": 1189.8,
+   "US": 13049.0
+  }
+ ],
+ "planned_online": [
+  {
+   "year": 2026,
+   "US": 8304.6
+  },
+  {
+   "year": 2027,
+   "US": 26995.0
+  },
+  {
+   "year": 2028,
+   "US": 16365.4
+  },
+  {
+   "year": 2029,
+   "US": 9400.9
+  },
+  {
+   "year": 2030,
+   "US": 2382.5
+  },
+  {
+   "year": 2031,
+   "US": 1218.6
+  }
+ ],
+ "total_mw": {
+  "operational": 62563.3,
+  "construction": 35905.3,
+  "consented": 85150.3,
+  "planning": 71602.4
+ },
+ "projects": 3282
+}

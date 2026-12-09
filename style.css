@@ -155,7 +155,8 @@ footer {
   .left { display: contents; }
   .logo { width: 56px; height: 56px; order: 1; }
   .social { order: 2; }
-  nav { order: 3; width: 100%; gap: 22px; padding-top: 10px; }
+  nav { order: 3; width: 100%; gap: 20px; padding-top: 10px; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
   nav a { font-size: 1.05rem; white-space: nowrap; }
   .social { gap: 14px; }
   .social a { width: 24px; height: 24px; }

@@ -1,0 +1,153 @@
+{
+ "series": [
+  {
+   "year": 2003,
+   "total": 10.81,
+   "us_origin": 10.81,
+   "foreign_origin": 10.81
+  },
+  {
+   "year": 2004,
+   "total": 12.61,
+   "us_origin": 11.87,
+   "foreign_origin": 12.76
+  },
+  {
+   "year": 2005,
+   "total": 14.36,
+   "us_origin": 15.11,
+   "foreign_origin": 14.21
+  },
+  {
+   "year": 2006,
+   "total": 18.61,
+   "us_origin": 17.85,
+   "foreign_origin": 18.75
+  },
+  {
+   "year": 2007,
+   "total": 32.78,
+   "us_origin": 28.89,
+   "foreign_origin": 33.05
+  },
+  {
+   "year": 2008,
+   "total": 45.88,
+   "us_origin": 59.55,
+   "foreign_origin": 43.47
+  },
+  {
+   "year": 2009,
+   "total": 45.86,
+   "us_origin": 48.92,
+   "foreign_origin": 45.35
+  },
+  {
+   "year": 2010,
+   "total": 49.29,
+   "us_origin": 45.25,
+   "foreign_origin": 49.64
+  },
+  {
+   "year": 2011,
+   "total": 55.64,
+   "us_origin": 52.12,
+   "foreign_origin": 55.98
+  },
+  {
+   "year": 2012,
+   "total": 54.99,
+   "us_origin": 59.44,
+   "foreign_origin": 54.07
+  },
+  {
+   "year": 2013,
+   "total": 51.99,
+   "us_origin": 56.37,
+   "foreign_origin": 51.13
+  },
+  {
+   "year": 2014,
+   "total": 46.16,
+   "us_origin": 48.11,
+   "foreign_origin": 46.03
+  },
+  {
+   "year": 2015,
+   "total": 44.13,
+   "us_origin": 43.86,
+   "foreign_origin": 44.14
+  },
+  {
+   "year": 2016,
+   "total": 42.43,
+   "us_origin": 43.92,
+   "foreign_origin": 42.26
+  },
+  {
+   "year": 2017,
+   "total": 38.8,
+   "us_origin": 35.55,
+   "foreign_origin": 39.04
+  },
+  {
+   "year": 2018,
+   "total": 38.81,
+   "us_origin": 45.26,
+   "foreign_origin": 38.11
+  },
+  {
+   "year": 2019,
+   "total": 35.59,
+   "us_origin": null,
+   "foreign_origin": null
+  },
+  {
+   "year": 2020,
+   "total": 33.27,
+   "us_origin": null,
+   "foreign_origin": null
+  },
+  {
+   "year": 2021,
+   "total": 33.91,
+   "us_origin": 43.04,
+   "foreign_origin": 33.4
+  },
+  {
+   "year": 2022,
+   "total": 39.08,
+   "us_origin": null,
+   "foreign_origin": null
+  },
+  {
+   "year": 2023,
+   "total": 43.8,
+   "us_origin": 40.63,
+   "foreign_origin": 43.95
+  },
+  {
+   "year": 2024,
+   "total": 52.71,
+   "us_origin": 42.17,
+   "foreign_origin": 53.6
+  },
+  {
+   "year": 2025,
+   "total": 58.46,
+   "us_origin": 44.97,
+   "foreign_origin": 59.51
+  }
+ ],
+ "unit": "USD per pound U3O8 equivalent",
+ "release": "July 2026",
+ "source": {
+  "name": "U.S. Energy Information Administration, Uranium Marketing Annual Report, Table S1b",
+  "url": "https://www.eia.gov/uranium/marketing/",
+  "file": "https://www.eia.gov/uranium/marketing/xls/umartableS1bfigureS2.xlsx",
+  "licence": "Public domain (U.S. Government work)",
+  "licence_url": "https://www.eia.gov/about/copyrights_reuse.php"
+ },
+ "note": "Annual weighted-average price paid by owners and operators of U.S. civilian nuclear power reactors, covering spot and long-term contract deliveries. Not a spot price. Nominal dollars.",
+ "generated": "2026-12-09T21:08:32Z"
+}

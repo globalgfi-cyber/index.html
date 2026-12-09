@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BESS Market Monitor | GFI Global Frontier Insight Oy</title>
+  <meta name="description" content="Open-data monitor of battery energy storage (BESS) markets: capacity, growth, country comparison and project database.">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Poppins:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="bess.css?v=2">
+</head>
+<body>
+  <header>
+    <div class="left">
+      <a class="logo" href="index.html" title="GFI Global Frontier Insight Oy">
+        <img src="images/logo.png" alt="GFI">
+      </a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="gfi.html">GFI</a>
+        <a href="data.html" class="active">Data</a>
+        <a href="who-we-are.html">Who we are</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+    <div class="social">
+      <a href="https://substack.com/@gfiglobal" target="_blank" rel="noopener" aria-label="Substack">
+        <svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/company/globalgfi" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="viz-root">
+    <section class="bess-intro">
+      <div>
+        <h2>BESS Market Monitor<span class="beta">Beta</span></h2>
+        <p class="lead">Battery energy storage capacity, growth and project pipeline, built entirely on open, legally redistributable public data and updated automatically.</p>
+      </div>
+      <div class="bess-meta">
+        <p>Coverage: <strong>United States</strong> and <strong>United Kingdom</strong>. More markets will be added as open data allows.</p>
+        <p>Last updated: <strong id="updated">–</strong></p>
+        <p><a href="sources.html">Data sources and licences &rarr;</a></p>
+      </div>
+    </section>
+
+    <section class="bess-section" aria-labelledby="h-overview">
+      <div class="sec-head"><div><h3 id="h-overview">Overview</h3><p class="sub">Covered markets combined, nameplate power capacity.</p></div></div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="bess-section" aria-labelledby="h-growth">
+      <div class="sec-head">
+        <div><h3 id="h-growth">Market growth</h3><p class="sub">New operational battery storage capacity by commissioning year. * Current year to date.</p></div>
+        <div class="legend" id="growth-legend"></div>
+      </div>
+      <div class="chart" id="growth"></div>
+    </section>
+
+    <section class="bess-section" aria-labelledby="h-country">
+      <div class="sec-head">
+        <div><h3 id="h-country">Country analysis</h3><p class="sub">Capacity by project stage. UK consented capacity includes many early-stage projects that may never be built.</p></div>
+        <div class="legend" id="stage-legend"></div>
+      </div>
+      <div class="chart" id="countries"></div>
+      <div class="table-scroll"><table class="ctable" id="country-table"></table></div>
+    </section>
+
+    <section class="bess-section" aria-labelledby="h-projects">
+      <div class="sec-head">
+        <div><h3 id="h-projects">Project database</h3><p class="sub">Individual battery storage projects. Year is the start of operation, or for US pipeline projects the planned start.</p></div>
+        <button class="linkbtn" id="csv" type="button">Download CSV</button>
+      </div>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search project, operator or region" aria-label="Search projects">
+        <select id="f-country" aria-label="Country"></select>
+        <select id="f-stage" aria-label="Project stage"></select>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="ptable">
+          <thead><tr>
+            <th><button type="button" data-k="n">Project</button></th>
+            <th class="hide-sm"><button type="button" data-k="c">Location</button></th>
+            <th><button type="button" data-k="s">Stage</button></th>
+            <th class="num"><button type="button" data-k="mw">MW</button></th>
+            <th class="num hide-sm"><button type="button" data-k="mwh">MWh</button></th>
+            <th class="num hide-sm"><button type="button" data-k="y">Year</button></th>
+          </tr></thead>
+          <tbody id="ptbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <button class="linkbtn more" id="more" type="button" hidden>Show more</button>
+    </section>
+
+    <section class="bess-section" aria-labelledby="h-sources">
+      <div class="sec-head"><div><h3 id="h-sources">Sources &amp; licences</h3><p class="sub">All figures are derived from the public datasets below. Processing: battery storage only, units normalised, US generators merged to plant level, superseded and inactive UK applications removed.</p></div></div>
+      <div class="sources" id="sources"></div>
+      <ul class="notes" id="notes"></ul>
+    </section>
+  </main>
+  <script src="bess.js?v=2"></script>
+
+  <footer>
+    <div class="foot-info">
+      <p class="foot-name">GFI Global Frontier Insight Oy</p>
+      <p>Finland &middot; Business ID 3583282-7</p>
+      <p class="foot-copy">&copy; 2026 GFI Global Frontier Insight Oy</p>
+    </div>
+    <div class="foot-links">
+      <nav aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="gfi.html">GFI</a>
+        <a href="data.html">Data</a>
+        <a href="who-we-are.html">Who we are</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <nav aria-label="Social">
+        <a href="https://globalgfi.substack.com" target="_blank" rel="noopener">Substack</a>
+        <a href="https://www.linkedin.com/company/globalgfi" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
