@@ -50,11 +50,11 @@ nav a:hover, nav a.active { border-bottom-color: currentColor; }
 }
 
 /* GFI section */
-#gfi {
+#gfi, #who, #contact-page {
   display: grid; grid-template-columns: 1.1fr 1fr; gap: 8vw;
   padding: clamp(80px, 12vw, 170px) var(--pad);
 }
-#gfi h2 {
+#gfi h2, #who h2, #contact-page h2 {
   font-family: 'Manrope', sans-serif; font-weight: 500;
   font-size: clamp(2.2rem, 4.2vw, 4.4rem); letter-spacing: -0.03em; line-height: 1.12;
 }
@@ -98,21 +98,13 @@ nav a:hover, nav a.active { border-bottom-color: currentColor; }
 .post p { margin-top: 10px; color: var(--muted); line-height: 1.55; }
 
 /* Contact page */
-#contact-page {
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: 8vw;
-  padding: clamp(80px, 12vw, 170px) var(--pad);
-}
-#contact-page h2 {
-  font-family: 'Manrope', sans-serif; font-weight: 500;
-  font-size: clamp(2.6rem, 5vw, 5rem); letter-spacing: -0.03em; line-height: 1.1;
-}
 .lead { margin-top: 28px; font-size: 1.3rem; line-height: 1.6; max-width: 34ch; color: var(--muted); }
 .services { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 .services li {
   font-family: 'Manrope', sans-serif; font-size: 1rem;
   padding: 8px 16px; border: 1px solid #bbb; border-radius: 999px;
 }
-.contact-card .label {
+.contact-card .label, .team .label {
   display: block; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: #777;
   margin-bottom: 10px;
 }
@@ -130,6 +122,20 @@ nav a:hover, nav a.active { border-bottom-color: currentColor; }
 .follow { list-style: none; display: grid; gap: 12px; }
 .follow a { font-family: 'Manrope', sans-serif; font-size: 1.25rem; text-decoration: none; border-bottom: 1px solid; }
 
+/* Who we are: team list */
+.team ul { list-style: none; border-top: 1px solid #ddd; }
+.team li { border-bottom: 1px solid #ddd; }
+.team a {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 26px 0; text-decoration: none;
+}
+.team a span:first-child {
+  font-family: 'Manrope', sans-serif; font-size: clamp(1.5rem, 2.4vw, 2.2rem); letter-spacing: -0.02em;
+}
+.team .in { font-size: 1rem; color: #666; white-space: nowrap; }
+.team a:hover span:first-child { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.team a:hover .in { color: var(--ink); }
+
 /* Contact / footer */
 footer {
   display: flex; justify-content: space-between; align-items: flex-start; gap: 32px;
@@ -144,17 +150,20 @@ footer {
 .foot-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 800px) {
-  header { height: 84px; }
-  .logo { width: 60px; height: 60px; }
-  nav a { font-size: 1.05rem; }
+  /* Phone header: logo + icons on top, menu on its own row */
+  header { height: auto; flex-wrap: wrap; padding-top: 12px; padding-bottom: 10px; }
+  .left { display: contents; }
+  .logo { width: 56px; height: 56px; order: 1; }
+  .social { order: 2; }
+  nav { order: 3; width: 100%; gap: 22px; padding-top: 10px; }
+  nav a { font-size: 1.05rem; white-space: nowrap; }
   .social { gap: 14px; }
   .social a { width: 24px; height: 24px; }
-  .hero { min-height: calc(100vh - 84px); }
-  #gfi { grid-template-columns: 1fr; gap: 64px; }
+  .hero { min-height: calc(100svh - 116px); }
+  #gfi, #who, #contact-page { grid-template-columns: 1fr; gap: 64px; }
   .btn { margin-top: 40px; padding: 22px 64px; }
   .points h3 { font-size: 1.3rem; }
   .points p { font-size: 1.05rem; }
-  #contact-page { grid-template-columns: 1fr; gap: 48px; }
   footer { flex-direction: column; gap: 20px; }
   .foot-links { justify-items: start; }
   .actions .btn { flex: 1; text-align: center; padding: 16px 20px; }
