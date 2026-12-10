@@ -45,6 +45,7 @@
   function row(sw, label, value) {
     return '<div class="row"><span><i style="background:' + sw + '"></i>' + label + '</span><span>' + value + '</span></div>';
   }
+  function eur(v) { return (v < 0 ? '−€' : '€') + nf2.format(Math.abs(v)); }
   function tile(k, v, d) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + d + '</div></div>'; }
 
   // ---------------- Currency (USD / EUR via ECB reference rates) ----------------
@@ -389,7 +390,7 @@
       var all = s1.concat(s2).map(function (d) { return d[1]; });
       var vmin = Math.min.apply(null, all), vmax = Math.max.apply(null, all);
       var yt = ticks(Math.max(0, vmin - (vmax - vmin) * 0.08), vmax + (vmax - vmin) * 0.05, 4), y0 = yt[0], y1 = yt[yt.length - 1];
-      var t0 = parseDate(first), t1 = parseDate(lastM);
+      var t0 = +parseDate(first), t1 = +parseDate(lastM);  // numbers, so t0 + x stays numeric
       var X = function (s) { return (parseDate(s) - t0) / (t1 - t0) * iw; };
       var Y = function (v) { return ih - (v - y0) / (y1 - y0) * ih; };
       var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': 'EU crude oil import price compared with Brent, ' + CUR.code + ' per barrel' });
@@ -600,7 +601,7 @@
       tile('Installed BESS capacity', lastCap ? nf0.format(lastCap.mw) + ' MW' : '–', lastCap ? fmtDate(lastCap.d) + (cap.length > 1 ? ' · ' + delta(pct(lastCap.mw, cap[0].mw)) + ' since ' + fmtDate(cap[0].d) : '') : '') +
       tile('Discharged', lastDis ? nf0.format(lastDis.mwh) + ' MWh' : '–', lastDis ? fmtDate(lastDis.d) + ' · peak ' + nf0.format(lastDis.max_mw) + ' MW' : '') +
       tile('Charged', lastDis && chgBy[lastDis.d] ? nf0.format(chgBy[lastDis.d].mwh) + ' MWh' : '–', lastDis ? fmtDate(lastDis.d) : '') +
-      tile('Imbalance price', lastImb ? '€' + nf2.format(lastImb.avg) : '–', lastImb ? fmtDate(lastImb.d) + ' daily average, per MWh' : '');
+      tile('Imbalance price', lastImb ? eur(lastImb.avg) : '–', lastImb ? fmtDate(lastImb.d) + ' daily average, per MWh' : '');
     if (F.generated) $('fi-updated').textContent = 'Updated hourly · latest update ' + hel(F.generated, true);
     var R = F.recent || {};
     hourChart($('fi-48'), [{ name: 'Discharging', col: C.wti, pts: R.discharge || [] }, { name: 'Charging', col: C.brent, pts: R.charge || [] }], 'MW', 'Battery storage charging and discharging power in Finland, last 48 hours');
@@ -659,7 +660,7 @@
         var iw = Wd - m.l - m.r, ih = H - m.t - m.b, vals = pts.map(function (p) { return p[1]; });
         var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals), pad = (vmax - vmin) * 0.08 || 1;
         var yt = ticks(vmin >= 0 ? 0 : vmin - pad, vmax + pad, 4), y0 = yt[0], y1 = yt[yt.length - 1];
-        var t0 = parseDate(pts[0][0]), t1 = parseDate(pts[pts.length - 1][0]);
+        var t0 = +parseDate(pts[0][0]), t1 = +parseDate(pts[pts.length - 1][0]);
         var X = function (s) { return (parseDate(s) - t0) / (t1 - t0) * iw; }, Y = function (v) { return ih - (v - y0) / (y1 - y0) * ih; };
         var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': label });
         box.insertBefore(svg, box.firstChild);
@@ -703,7 +704,7 @@
       function (p) { return row(C.wti, 'Capacity', nf0.format(p[1]) + ' MW'); });
     var imbBy = {}; imb.forEach(function (d) { imbBy[d.d] = d; });
     lineChart($('fi-imb'), imb.map(function (d) { return [d.d, d.avg]; }), C.eu, 'Daily average imbalance price in Finland, EUR per MWh',
-      function (p) { var d = imbBy[p[0]]; return row(C.eu, 'Average', '€' + nf2.format(d.avg)) + row('transparent', 'Lowest', '€' + nf2.format(d.min)) + row('transparent', 'Highest', '€' + nf2.format(d.max)); });
+      function (p) { var d = imbBy[p[0]]; return row(C.eu, 'Average', eur(d.avg)) + row('transparent', 'Lowest', eur(d.min)) + row('transparent', 'Highest', eur(d.max)); });
   }
 
   function load(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
