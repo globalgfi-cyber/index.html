@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Poppins:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="bess.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="bess.css?v=4">
 </head>
 <body>
   <header>
@@ -21,7 +21,14 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="gfi.html">GFI</a>
-        <a href="data.html" class="active">Data</a>
+        <div class="dd">
+          <button type="button" class="dd-btn active" aria-expanded="false" aria-controls="dd-data">Data</button>
+          <div class="dd-menu" id="dd-data">
+            <a href="data.html"><span>Energy Market Data</span><small>Oil, uranium, EU imports, Finland</small></a>
+            <a href="bess.html" aria-current="page"><span>BESS Market Monitor</span><small>Battery storage in four markets</small></a>
+            <a href="sources.html"><span>Data sources &amp; licences</span><small>Where the data comes from</small></a>
+          </div>
+        </div>
         <a href="who-we-are.html">Who we are</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -43,7 +50,7 @@
         <p class="lead">Battery energy storage capacity, growth and project pipeline, built entirely on open, legally redistributable public data and updated automatically.</p>
       </div>
       <div class="bess-meta">
-        <p>Coverage: <strong>United States</strong> and <strong>United Kingdom</strong>. More markets will be added as open data allows.</p>
+        <p>Coverage: <strong>United States</strong>, <strong>United Kingdom</strong>, <strong>Germany</strong> and <strong>Australia</strong> (National Electricity Market). More markets will be added as open data allows.</p>
         <p>Last updated: <strong id="updated">–</strong></p>
         <p><a href="sources.html">Data sources and licences &rarr;</a></p>
       </div>
@@ -52,11 +59,12 @@
     <section class="bess-section" aria-labelledby="h-overview">
       <div class="sec-head"><div><h3 id="h-overview">Overview</h3><p class="sub">Covered markets combined, nameplate power capacity.</p></div></div>
       <div class="tiles" id="tiles"></div>
+      <p class="src" id="small-note" hidden></p>
     </section>
 
     <section class="bess-section" aria-labelledby="h-growth">
       <div class="sec-head">
-        <div><h3 id="h-growth">Market growth</h3><p class="sub">New operational battery storage capacity by commissioning year. * Current year to date.</p></div>
+        <div><h3 id="h-growth">Market growth</h3><p class="sub">New operational battery storage capacity by commissioning year. * Current year to date. Australia is not shown because start dates are missing for most of its operating batteries.</p></div>
         <div class="legend" id="growth-legend"></div>
       </div>
       <div class="chart" id="growth"></div>
@@ -64,7 +72,7 @@
 
     <section class="bess-section" aria-labelledby="h-country">
       <div class="sec-head">
-        <div><h3 id="h-country">Country analysis</h3><p class="sub">Capacity by project stage. UK consented capacity includes many early-stage projects that may never be built.</p></div>
+        <div><h3 id="h-country">Country analysis</h3><p class="sub">Capacity by project stage. UK consented and Australian announced capacity include many early-stage projects that may never be built. Germany's register has no separate construction or consent stage.</p></div>
         <div class="legend" id="stage-legend"></div>
       </div>
       <div class="chart" id="countries"></div>
@@ -73,7 +81,7 @@
 
     <section class="bess-section" aria-labelledby="h-projects">
       <div class="sec-head">
-        <div><h3 id="h-projects">Project database</h3><p class="sub">Individual battery storage projects. Year is the start of operation, or for US pipeline projects the planned start.</p></div>
+        <div><h3 id="h-projects">Project database</h3><p class="sub">Individual battery storage projects (Germany: 1 MW and above). Year is the start of operation, or for pipeline projects the planned start where reported.</p></div>
         <button class="linkbtn" id="csv" type="button">Download CSV</button>
       </div>
       <div class="filters">
@@ -99,12 +107,12 @@
     </section>
 
     <section class="bess-section" aria-labelledby="h-sources">
-      <div class="sec-head"><div><h3 id="h-sources">Sources &amp; licences</h3><p class="sub">All figures are derived from the public datasets below. Processing: battery storage only, units normalised, US generators merged to plant level, superseded and inactive UK applications removed.</p></div></div>
+      <div class="sec-head"><div><h3 id="h-sources">Sources &amp; licences</h3><p class="sub">All figures are derived from the public datasets below. Processing by GFI: battery storage only, units normalised, US generators and German units merged to plant or location level, superseded and inactive UK applications removed, German systems below 1 MW aggregated, Australian stages mapped as described below.</p></div></div>
       <div class="sources" id="sources"></div>
       <ul class="notes" id="notes"></ul>
     </section>
   </main>
-  <script src="bess.js?v=2"></script>
+  <script src="bess.js?v=5"></script>
 
   <footer>
     <div class="foot-info">
@@ -126,5 +134,6 @@
       </nav>
     </div>
   </footer>
+  <script src="nav.js?v=1" defer></script>
 </body>
 </html>

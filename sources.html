@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Poppins:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="bess.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="bess.css?v=4">
 </head>
 <body>
   <header>
@@ -21,7 +21,14 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="gfi.html">GFI</a>
-        <a href="data.html" class="active">Data</a>
+        <div class="dd">
+          <button type="button" class="dd-btn active" aria-expanded="false" aria-controls="dd-data">Data</button>
+          <div class="dd-menu" id="dd-data">
+            <a href="data.html"><span>Energy Market Data</span><small>Oil, uranium, EU imports, Finland</small></a>
+            <a href="bess.html"><span>BESS Market Monitor</span><small>Battery storage in four markets</small></a>
+            <a href="sources.html" aria-current="page"><span>Data sources &amp; licences</span><small>Where the data comes from</small></a>
+          </div>
+        </div>
         <a href="who-we-are.html">Who we are</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -44,7 +51,7 @@
       </div>
       <div class="bess-meta">
         <p>See the data: <a href="data.html">Energy Market Data</a> · <a href="bess.html">BESS Market Monitor</a></p>
-        <p>Last reviewed: 9 December 2026</p>
+        <p>Last reviewed: 10 December 2026</p>
       </div>
     </section>
 
@@ -62,12 +69,22 @@
           </dl>
         </article>
         <article class="lic-card">
-          <div class="lic-top"><h4>Uranium purchase prices</h4><span class="status live">In use</span></div>
+          <div class="lic-top"><h4>U.S. uranium prices and origins</h4><span class="status live">In use</span></div>
           <dl>
-            <dt>Source</dt><dd>EIA – <a href="https://www.eia.gov/uranium/marketing/" target="_blank" rel="noopener">Uranium Marketing Annual Report</a></dd>
+            <dt>Source</dt><dd>EIA – <a href="https://www.eia.gov/uranium/marketing/" target="_blank" rel="noopener">Uranium Marketing Annual Report</a> (Table S1b prices; Table 3 purchases by origin country)</dd>
             <dt>Licence</dt><dd><a href="https://www.eia.gov/about/copyrights_reuse.php" target="_blank" rel="noopener">Public domain (U.S. Government work)</a></dd>
             <dt>Commercial use</dt><dd>Yes</dd>
             <dt>Attribution</dt><dd>Source named on the chart</dd>
+            <dt>Update frequency</dt><dd>Annual</dd>
+          </dl>
+        </article>
+        <article class="lic-card">
+          <div class="lic-top"><h4>EU uranium prices and origins</h4><span class="status live">In use</span></div>
+          <dl>
+            <dt>Source</dt><dd>Euratom Supply Agency (ESA) – <a href="https://euratom-supply.ec.europa.eu/activities/market-observatory_en" target="_blank" rel="noopener">Market Observatory</a></dd>
+            <dt>Licence</dt><dd><a href="https://commission.europa.eu/legal-notice_en" target="_blank" rel="noopener">CC BY 4.0</a> (European Commission reuse policy)</dd>
+            <dt>Commercial use</dt><dd>Yes</dd>
+            <dt>Attribution</dt><dd>“Source: Euratom Supply Agency, © European Union”, with GFI's changes stated (reformatted, shares and euro conversions calculated)</dd>
             <dt>Update frequency</dt><dd>Annual</dd>
           </dl>
         </article>
@@ -88,6 +105,26 @@
             <dt>Licence</dt><dd><a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a></dd>
             <dt>Commercial use</dt><dd>Yes</dd>
             <dt>Attribution</dt><dd>“Contains public sector information licensed under the Open Government Licence v3.0.”</dd>
+            <dt>Update frequency</dt><dd>Quarterly</dd>
+          </dl>
+        </article>
+        <article class="lic-card">
+          <div class="lic-top"><h4>German battery storage</h4><span class="status live">In use</span></div>
+          <dl>
+            <dt>Source</dt><dd>Bundesnetzagentur – <a href="https://www.marktstammdatenregister.de/MaStR/Datendownload" target="_blank" rel="noopener">Marktstammdatenregister</a> (public full data export)</dd>
+            <dt>Licence</dt><dd><a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">Datenlizenz Deutschland – Namensnennung – Version 2.0</a></dd>
+            <dt>Commercial use</dt><dd>Yes</dd>
+            <dt>Attribution</dt><dd>Provider, licence and dataset link named on the page and in CSV downloads, with a note that GFI has modified the data</dd>
+            <dt>Update frequency</dt><dd>Daily (GFI refreshes every few days)</dd>
+          </dl>
+        </article>
+        <article class="lic-card">
+          <div class="lic-top"><h4>Australian battery storage</h4><span class="status live">In use</span></div>
+          <dl>
+            <dt>Source</dt><dd>AEMO – <a href="https://www.aemo.com.au/energy-systems/electricity/national-electricity-market-nem/nem-forecasting-and-planning/forecasting-and-planning-data/generation-information" target="_blank" rel="noopener">NEM Generation Information</a></dd>
+            <dt>Licence</dt><dd><a href="https://www.aemo.com.au/privacy-and-legal-notices/copyright-permissions" target="_blank" rel="noopener">AEMO copyright permission</a>: use for any purpose with accurate attribution</dd>
+            <dt>Commercial use</dt><dd>Yes</dd>
+            <dt>Attribution</dt><dd>AEMO named as author of the source material, on the page and in CSV downloads</dd>
             <dt>Update frequency</dt><dd>Quarterly</dd>
           </dl>
         </article>
@@ -122,7 +159,7 @@
           </dl>
         </article>
         <article class="lic-card">
-          <div class="lic-top"><h4>Finnish battery storage and imbalance price</h4><span class="status pending">Being set up</span></div>
+          <div class="lic-top"><h4>Finnish battery storage and imbalance price</h4><span class="status live">In use</span></div>
           <dl>
             <dt>Source</dt><dd>Fingrid Oyj – <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets 424, 398, 399, 319)</dd>
             <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></dd>
@@ -146,7 +183,7 @@
 
     <section class="bess-section" aria-labelledby="h-not">
       <div class="sec-head"><div><h3 id="h-not">Reviewed but not used</h3><p class="sub">These sources were considered but are not published here, because their terms do not allow free redistribution or have not yet been confirmed.</p></div></div>
-      <ul class="notused"><li><strong>Electricity day-ahead prices (ENTSO-E)</strong> – Not on ENTSO-E's list of freely re-usable data; the prices are owned by the power exchanges (e.g. Nord Pool). Would require their permission.</li><li><strong>Monthly uranium spot price (IMF, via FRED)</strong> – IMF data requires permission for commercial re-use (copyright@imf.org).</li><li><strong>IEA statistics</strong> – Paid and subject to redistribution restrictions.</li><li><strong>China energy storage data (NEA, CNESA)</strong> – Paid or restricted.</li><li><strong>Australia (AEMO)</strong> – Terms not yet confirmed; left out until they are.</li></ul>
+      <ul class="notused"><li><strong>Electricity day-ahead prices (ENTSO-E)</strong> – Not on ENTSO-E's list of freely re-usable data; the prices are owned by the power exchanges (e.g. Nord Pool). Would require their permission.</li><li><strong>Daily uranium spot price (UxC, TradeTech, Cameco)</strong> – Proprietary commercial price assessments.</li><li><strong>World Nuclear Association, OECD-NEA “Red Book”</strong> – Copyrighted; no open reuse licence.</li><li><strong>Monthly uranium spot price (IMF, via FRED)</strong> – IMF data requires permission for commercial re-use (copyright@imf.org).</li><li><strong>IEA statistics</strong> – Paid and subject to redistribution restrictions.</li><li><strong>China energy storage data (NEA, CNESA)</strong> – Paid or restricted.</li><li><strong>Open Electricity (Australia)</strong> – CC BY-NC 4.0, non-commercial only.</li><li><strong>Italy (Terna)</strong> – Reproduction allowed only for personal, non-commercial use.</li><li><strong>India (Central Electricity Authority)</strong> – BESS status reports are published, but no reuse licence is given (all rights reserved).</li><li><strong>Canada (AESO, IESO)</strong> – AESO allows only non-commercial use; IESO requires written permission.</li><li><strong>Chile (CNE Energía Abierta, Coordinador Eléctrico Nacional)</strong> – CNE allows only private, non-commercial use; Coordinador terms not found.</li><li><strong>Saudi Arabia and the United Arab Emirates</strong> – No open battery storage dataset found; EWEC (Abu Dhabi) grants no reuse licence.</li></ul>
       <p class="src">Licence terms can change. Questions or corrections: <a href="contact.html">contact us</a>.</p>
     </section>
   </main>
@@ -172,5 +209,6 @@
       </nav>
     </div>
   </footer>
+  <script src="nav.js?v=1" defer></script>
 </body>
 </html>

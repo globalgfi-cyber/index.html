@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-09T20:19:10Z",
+  "generated": "2026-12-10T19:02:15Z",
   "sources": {
    "US": {
     "name": "U.S. Energy Information Administration (EIA), Form EIA-860M",
@@ -18,11 +18,31 @@
     "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
     "file": "https://assets.publishing.service.gov.uk/media/6af42ff0a4004bdbe54e54a5/REPD_Publication_Q3_2026.csv",
     "records": 1705
+   },
+   "DE": {
+    "name": "Bundesnetzagentur, Marktstammdatenregister (MaStR), public full data export",
+    "url": "https://www.marktstammdatenregister.de/MaStR/Datendownload",
+    "licence": "Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0)",
+    "licence_url": "https://www.govdata.de/dl-de/by-2-0",
+    "attribution": "Data: Bundesnetzagentur, Marktstammdatenregister, dl-de/by-2-0. Modified by GFI: battery units filtered, units at one location merged, small units aggregated.",
+    "file": "https://download.marktstammdatenregister.de/Gesamtdatenexport_20261210_26.2.zip",
+    "records": 1370
+   },
+   "AU": {
+    "name": "Australian Energy Market Operator (AEMO), NEM Generation Information",
+    "url": "https://www.aemo.com.au/energy-systems/electricity/national-electricity-market-nem/nem-forecasting-and-planning/forecasting-and-planning-data/generation-information",
+    "licence": "AEMO copyright permission: use for any purpose with accurate attribution",
+    "licence_url": "https://www.aemo.com.au/privacy-and-legal-notices/copyright-permissions",
+    "attribution": "Source: AEMO, NEM Generation Information. AEMO is the author of the source material; GFI has filtered and aggregated it.",
+    "file": "https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/generation_information/2026/nem-generation-information-oct-2026.xlsx",
+    "records": 639
    }
   },
   "countries": {
    "US": "United States",
-   "GB": "United Kingdom"
+   "GB": "United Kingdom",
+   "DE": "Germany",
+   "AU": "Australia"
   },
   "status_labels": {
    "operational": "Operational",
@@ -33,10 +53,50 @@
   "notes": [
    "Capacity is nameplate power capacity in MW (AC). Energy capacity (MWh) is reported by EIA for operating US systems only.",
    "US records are EIA generator entries merged to plant level. UK records are REPD sites; superseded ('Revised'), refused, withdrawn, expired and abandoned applications are excluded.",
-   "UK REPD covers projects of 150 kW and above that require planning permission; very small systems are not included."
+   "UK REPD covers projects of 150 kW and above that require planning permission; very small systems are not included.",
+   "Germany: battery units of 1 MW and above from the Marktstammdatenregister, merged by location. MaStR has no separate construction or consent stages, so all registered planned units are shown as 'In planning'. Smaller units (mostly household batteries) are shown only as national totals.",
+   "Australia: AEMO NEM Generation Information covers the National Electricity Market (Queensland, New South Wales, Victoria, South Australia and Tasmania); Western Australia and the Northern Territory are not included. 'Committed' and 'In commissioning' are shown as under construction, 'Anticipated' as consented and 'Publicly announced' as in planning. AEMO reports a start date for only some operating batteries, so Australia is left out of the growth chart.",
+   "Energy capacity (MWh) figures implying more than 12 hours of storage are treated as source data errors and not shown.",
+   "German planned units are shown as registered; some planned dates have already passed."
   ]
  },
  "countries": {
+  "AU": {
+   "projects": 639,
+   "mw": {
+    "operational": 7830.7,
+    "construction": 9765.8,
+    "consented": 13904.7,
+    "planning": 161797.3
+   },
+   "count": {
+    "operational": 51,
+    "construction": 39,
+    "consented": 62,
+    "planning": 487
+   },
+   "operational_mwh": 16957.2,
+   "avg_duration_h": 2.2,
+   "avg_operational_mw": 153.5
+  },
+  "DE": {
+   "projects": 1370,
+   "mw": {
+    "operational": 5045.5,
+    "construction": 0,
+    "consented": 0,
+    "planning": 13281.3
+   },
+   "count": {
+    "operational": 594,
+    "construction": 0,
+    "consented": 0,
+    "planning": 776
+   },
+   "operational_mwh": 9034.7,
+   "avg_duration_h": 1.8,
+   "avg_operational_mw": 8.5
+  },
   "GB": {
    "projects": 1705,
    "mw": {
@@ -69,7 +129,7 @@
     "consented": 39,
     "planning": 197
    },
-   "operational_mwh": 156494.1,
+   "operational_mwh": 156463.1,
    "avg_duration_h": 2.8,
    "avg_operational_mw": 51.3
   }
@@ -90,101 +150,208 @@
   },
   {
    "year": 2014,
+   "DE": 10.7,
    "GB": 5.8,
    "US": 21.0
   },
   {
    "year": 2015,
+   "DE": 9.0,
    "GB": 0.6,
    "US": 69.4
   },
   {
    "year": 2016,
+   "DE": 124.8,
    "GB": 25.4,
    "US": 212.2
   },
   {
    "year": 2017,
+   "DE": 93.9,
    "GB": 130.5,
    "US": 117.6
   },
   {
    "year": 2018,
+   "DE": 165.8,
    "GB": 387.2,
    "US": 220.4
   },
   {
    "year": 2019,
+   "DE": 77.6,
    "GB": 159.2,
    "US": 206.6
   },
   {
    "year": 2020,
+   "DE": 100.0,
    "GB": 280.7,
    "US": 585.0
   },
   {
    "year": 2021,
+   "DE": 48.7,
    "GB": 363.1,
    "US": 3576.8
   },
   {
    "year": 2022,
+   "DE": 492.8,
    "GB": 578.7,
    "US": 4214.4
   },
   {
    "year": 2023,
+   "DE": 175.7,
    "GB": 913.2,
    "US": 6866.1
   },
   {
    "year": 2024,
+   "DE": 522.0,
    "GB": 667.6,
    "US": 11244.0
   },
   {
    "year": 2025,
+   "DE": 845.2,
    "GB": 881.0,
    "US": 16249.4
   },
   {
    "year": 2026,
+   "DE": 2379.3,
    "GB": 1189.8,
    "US": 13049.0
   }
  ],
+ "growth_countries": [
+  "DE",
+  "GB",
+  "US"
+ ],
  "planned_online": [
   {
    "year": 2026,
+   "AU": 3136.0,
+   "DE": 2205.0,
    "US": 8304.6
   },
   {
    "year": 2027,
+   "AU": 9184.2,
+   "DE": 5788.8,
    "US": 26995.0
   },
   {
    "year": 2028,
+   "AU": 27490.3,
+   "DE": 4300.0,
    "US": 16365.4
   },
   {
    "year": 2029,
+   "AU": 29836.0,
+   "DE": 423.5,
    "US": 9400.9
   },
   {
    "year": 2030,
+   "AU": 22274.1,
    "US": 2382.5
   },
   {
    "year": 2031,
+   "AU": 11460.4,
+   "DE": 213.0,
    "US": 1218.6
   }
  ],
  "total_mw": {
-  "operational": 62563.3,
-  "construction": 35905.3,
-  "consented": 85150.3,
-  "planning": 71602.4
+  "operational": 75439.5,
+  "construction": 45671.1,
+  "consented": 99055.0,
+  "planning": 246681.0
  },
- "projects": 3282
+ "projects": 5291,
+ "small_systems": {
+  "DE": {
+   "units": 2970187,
+   "mw": 18362.6,
+   "mwh": 27900.8,
+   "threshold_mw": 1.0,
+   "added": [
+    {
+     "year": 2010,
+     "mw": 1.6
+    },
+    {
+     "year": 2011,
+     "mw": 2.1
+    },
+    {
+     "year": 2012,
+     "mw": 4.1
+    },
+    {
+     "year": 2013,
+     "mw": 13.9
+    },
+    {
+     "year": 2014,
+     "mw": 25.6
+    },
+    {
+     "year": 2015,
+     "mw": 33.0
+    },
+    {
+     "year": 2016,
+     "mw": 50.2
+    },
+    {
+     "year": 2017,
+     "mw": 86.5
+    },
+    {
+     "year": 2018,
+     "mw": 117.9
+    },
+    {
+     "year": 2019,
+     "mw": 208.2
+    },
+    {
+     "year": 2020,
+     "mw": 450.7
+    },
+    {
+     "year": 2021,
+     "mw": 802.0
+    },
+    {
+     "year": 2022,
+     "mw": 1288.5
+    },
+    {
+     "year": 2023,
+     "mw": 3994.0
+    },
+    {
+     "year": 2024,
+     "mw": 3796.7
+    },
+    {
+     "year": 2025,
+     "mw": 3378.3
+    },
+    {
+     "year": 2026,
+     "mw": 4101.9
+    }
+   ]
+  }
+ }
 }

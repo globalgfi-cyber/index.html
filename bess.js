@@ -2,13 +2,13 @@
 (function () {
   'use strict';
 
-  var COUNTRY = { US: 'United States', GB: 'United Kingdom' };
-  var SHORT = { US: 'US', GB: 'UK' };
+  var COUNTRY = { US: 'United States', GB: 'United Kingdom', DE: 'Germany', AU: 'Australia' };
+  var SHORT = { US: 'US', GB: 'UK', DE: 'DE', AU: 'AU' };
   var STAGES = ['operational', 'construction', 'consented', 'planning'];
   var STAGE_LABEL = { operational: 'Operational', construction: 'Under construction', consented: 'Consented', planning: 'In planning' };
   var css = getComputedStyle(document.querySelector('.viz-root'));
   var color = function (name) { return css.getPropertyValue(name).trim(); };
-  var SERIES = { US: color('--series-us'), GB: color('--series-gb') };
+  var SERIES = { US: color('--series-us'), GB: color('--series-gb'), DE: color('--series-de'), AU: color('--series-au') };
   var STAGE_COLOR = {};
   STAGES.forEach(function (s) { STAGE_COLOR[s] = color('--stage-' + s); });
 
@@ -49,6 +49,7 @@
 
   // ---------- tooltip ----------
   function tooltip(container) {
+    container.querySelectorAll('.tip').forEach(function (n) { n.remove(); });
     var t = document.createElement('div');
     t.className = 'tip';
     t.setAttribute('role', 'status');
@@ -82,12 +83,19 @@
     $('tiles').innerHTML = tiles.map(function (x) {
       return '<div class="tile"><div class="k">' + x.k + '</div><div class="v">' + x.v + '</div><div class="d">' + x.d + '</div></div>';
     }).join('');
+    var sm = S.small_systems && S.small_systems.DE;
+    if (sm && $('small-note')) {
+      $('small-note').innerHTML = '<b>Not included above:</b> Germany also has ' + nf0.format(sm.units) + ' operational battery systems below ' +
+        nf0.format(sm.threshold_mw) + ' MW, mostly household batteries next to rooftop solar, totalling <b>' + gw(sm.mw) + '</b> and ' +
+        nf1.format(sm.mwh / 1000) + ' GWh. Other countries\' sources do not cover systems this small, so they are shown separately.';
+      $('small-note').hidden = false;
+    }
   }
 
   // ---------- Market growth: stacked columns ----------
   function renderGrowth(S) {
     var box = $('growth');
-    var countries = Object.keys(S.countries);
+    var countries = S.growth_countries || Object.keys(S.countries);
     var rows = S.growth.filter(function (r) { return r.year >= 2015; });
     var genYear = new Date(S.meta.generated).getUTCFullYear();
     $('growth-legend').innerHTML = countries.map(function (c) {
@@ -179,17 +187,21 @@
         var d = S.countries[c], y = k * (row + gapRow), x0 = 0;
         el('text', { x: -10, y: y + row / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, g).textContent = W < 600 ? SHORT[c] : COUNTRY[c];
         var parts = STAGES.filter(function (s) { return d.mw[s] > 0; });
+        var rowHit = el('rect', { x: -m.l, y: y - gapRow / 2, width: W, height: row + gapRow, fill: 'transparent' }, g);
+        function showRow(ev) {
+          var bb = box.getBoundingClientRect();
+          var html = '<b>' + COUNTRY[c] + '</b>';
+          STAGES.forEach(function (s) { if (d.mw[s] > 0) html += tipRow(STAGE_COLOR[s], STAGE_LABEL[s], mwf(d.mw[s])); });
+          html += tipRow('transparent', 'Total', mwf(sumStages(d)));
+          tip.show(html, (ev.touches ? ev.touches[0].clientX : ev.clientX) - bb.left, (ev.touches ? ev.touches[0].clientY : ev.clientY) - bb.top);
+        }
+        rowHit.addEventListener('mousemove', showRow);
+        rowHit.addEventListener('touchstart', showRow, { passive: true });
+        rowHit.addEventListener('mouseleave', tip.hide);
         parts.forEach(function (s, j) {
           var w = iw * d.mw[s] / xmax, gap = j > 0 ? 2 : 0;
           var p = el('path', { d: roundedPath(x0 + gap, y, Math.max(w - gap, 0.5), row, j === parts.length - 1 ? 'right' : 'none'), fill: STAGE_COLOR[s] }, g);
-          function show(ev) {
-            var b = box.getBoundingClientRect();
-            tip.show('<b>' + COUNTRY[c] + '</b>' + tipRow(STAGE_COLOR[s], STAGE_LABEL[s], mwf(d.mw[s])) +
-              tipRow('transparent', 'Projects', nf0.format(d.count[s])), (ev.touches ? ev.touches[0].clientX : ev.clientX) - b.left, (ev.touches ? ev.touches[0].clientY : ev.clientY) - b.top);
-          }
-          p.addEventListener('mousemove', show);
-          p.addEventListener('touchstart', show, { passive: true });
-          p.addEventListener('mouseleave', tip.hide);
+          p.style.pointerEvents = 'none';
           x0 += w;
         });
         el('text', { x: x0 + 8, y: y + row / 2 + 4, class: 'lbl' }, g).textContent = nf1.format(sumStages(d) / 1000) + ' GW';
@@ -266,7 +278,7 @@
       });
     });
     $('csv').addEventListener('click', function () {
-      var src = { US: 'EIA-860M (public domain)', GB: 'UK REPD (Open Government Licence v3.0)' };
+      var src = { US: 'EIA-860M (public domain)', GB: 'UK REPD (Open Government Licence v3.0)', DE: 'Bundesnetzagentur, Marktstammdatenregister (dl-de/by-2-0); modified by GFI', AU: 'AEMO, NEM Generation Information (AEMO copyright permission); modified by GFI' };
       var lines = [['project', 'operator', 'country', 'region', 'stage', 'mw', 'mwh', 'year', 'latitude', 'longitude', 'source'].join(',')];
       filtered().forEach(function (p) {
         lines.push([p.n, p.o, COUNTRY[p.c], p.r, STAGE_LABEL[p.s], p.mw, p.mwh, p.y, p.lat, p.lon, src[p.c]].map(function (v) {
@@ -303,12 +315,12 @@
     return function () { clearTimeout(t); t = setTimeout(fn, ms || 120); };
   }
 
-  fetch('data/bess/summary.json').then(function (r) { return r.json(); }).then(function (S) {
+  fetch('data/bess/summary.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (S) {
     renderTiles(S);
     renderGrowth(S);
     renderCountries(S);
     renderSources(S);
-    return fetch('data/bess/projects.json').then(function (r) { return r.json(); }).then(renderProjects);
+    return fetch('data/bess/projects.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(renderProjects);
   }).catch(function (e) {
     console.error(e);
     $('tiles').innerHTML = '<p class="empty">The data could not be loaded. Please try again later.</p>';

@@ -149,5 +149,700 @@
   "licence_url": "https://www.eia.gov/about/copyrights_reuse.php"
  },
  "note": "Annual weighted-average price paid by owners and operators of U.S. civilian nuclear power reactors, covering spot and long-term contract deliveries. Not a spot price. Nominal dollars.",
- "generated": "2026-12-09T21:08:32Z"
+ "generated": "2026-12-10T19:45:08Z",
+ "us_origin": {
+  "years": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "countries": {
+   "Australia": {
+    "2021": {
+     "klb": 6712.0,
+     "price": 36.88
+    },
+    "2022": {
+     "klb": 3620.0,
+     "price": 42.08
+    },
+    "2023": {
+     "klb": 10605.0,
+     "price": 51.15
+    },
+    "2024": {
+     "klb": 8577.0,
+     "price": 54.07
+    },
+    "2025": {
+     "klb": 7077.0,
+     "price": 64.24
+    }
+   },
+   "Austria": {
+    "2021": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2022": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2023": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2024": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "Canada": {
+    "2021": {
+     "klb": 6908.0,
+     "price": 35.09
+    },
+    "2022": {
+     "klb": 11110.0,
+     "price": 37.22
+    },
+    "2023": {
+     "klb": 13162.0,
+     "price": 43.73
+    },
+    "2024": {
+     "klb": 18600.0,
+     "price": 54.54
+    },
+    "2025": {
+     "klb": 15207.0,
+     "price": 56.95
+    }
+   },
+   "China": {
+    "2021": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2022": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2023": {
+     "klb": 417.0,
+     "price": 72.0
+    },
+    "2024": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "Czech Republic": {
+    "2021": {
+     "klb": 24.0,
+     "price": 27.35
+    },
+    "2022": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2023": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2024": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "European Union": {
+    "2021": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2022": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2023": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "France": {
+    "2021": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2022": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2023": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "Gambia": {
+    "2021": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2022": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2023": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "Germany": {
+    "2021": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2022": {
+     "klb": 100.0,
+     "price": 45.68
+    },
+    "2023": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2024": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "Japan": {
+    "2021": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2022": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2023": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": "W",
+     "price": "W"
+    }
+   },
+   "Kazakhstan": {
+    "2021": {
+     "klb": 16557.0,
+     "price": 34.16
+    },
+    "2022": {
+     "klb": 10019.0,
+     "price": 39.05
+    },
+    "2023": {
+     "klb": 10622.0,
+     "price": 43.64
+    },
+    "2024": {
+     "klb": 12375.0,
+     "price": 50.81
+    },
+    "2025": {
+     "klb": 13331.0,
+     "price": 57.92
+    }
+   },
+   "Malawi": {
+    "2021": {
+     "klb": 60.0,
+     "price": 52.25
+    },
+    "2022": {
+     "klb": 451.0,
+     "price": 50.98
+    },
+    "2023": {
+     "klb": 123.0,
+     "price": 30.57
+    },
+    "2024": {
+     "klb": 270.0,
+     "price": 68.1
+    },
+    "2025": {
+     "klb": 73.0,
+     "price": 88.32
+    }
+   },
+   "Namibia": {
+    "2021": {
+     "klb": 3214.0,
+     "price": 36.01
+    },
+    "2022": {
+     "klb": 1961.0,
+     "price": 41.96
+    },
+    "2023": {
+     "klb": 1546.0,
+     "price": 47.67
+    },
+    "2024": {
+     "klb": 2206.0,
+     "price": 61.54
+    },
+    "2025": {
+     "klb": 1652.0,
+     "price": 64.39
+    }
+   },
+   "Niger": {
+    "2021": {
+     "klb": 1773.0,
+     "price": 39.08
+    },
+    "2022": {
+     "klb": 1187.0,
+     "price": 34.55
+    },
+    "2023": {
+     "klb": 1418.0,
+     "price": 38.57
+    },
+    "2024": {
+     "klb": 1382.0,
+     "price": 53.12
+    },
+    "2025": {
+     "klb": 213.0,
+     "price": 40.37
+    }
+   },
+   "Nigeria": {
+    "2021": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2022": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2023": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": "W",
+     "price": "W"
+    }
+   },
+   "Russia": {
+    "2021": {
+     "klb": 6314.0,
+     "price": 22.76
+    },
+    "2022": {
+     "klb": 4781.0,
+     "price": 35.2
+    },
+    "2023": {
+     "klb": 6042.0,
+     "price": 30.86
+    },
+    "2024": {
+     "klb": 2031.0,
+     "price": 50.89
+    },
+    "2025": {
+     "klb": "W",
+     "price": "W"
+    }
+   },
+   "Saudi Arabia": {
+    "2021": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2022": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2023": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": 0.0,
+     "price": 0.0
+    }
+   },
+   "South Africa": {
+    "2021": {
+     "klb": 1.0,
+     "price": 31.04
+    },
+    "2022": {
+     "klb": 358.0,
+     "price": 39.65
+    },
+    "2023": {
+     "klb": 306.0,
+     "price": 47.82
+    },
+    "2024": {
+     "klb": 660.0,
+     "price": 53.22
+    },
+    "2025": {
+     "klb": "W",
+     "price": "W"
+    }
+   },
+   "Ukraine": {
+    "2021": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2022": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2023": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2024": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2025": {
+     "klb": 1056.0,
+     "price": 55.34
+    }
+   },
+   "United Kingdom": {
+    "2021": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2022": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2023": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2024": {
+     "klb": 0.0,
+     "price": 0.0
+    },
+    "2025": {
+     "klb": "W",
+     "price": "W"
+    }
+   },
+   "Uzbekistan": {
+    "2021": {
+     "klb": 2499.0,
+     "price": 33.74
+    },
+    "2022": {
+     "klb": 4438.0,
+     "price": 39.21
+    },
+    "2023": {
+     "klb": 4887.0,
+     "price": 44.2
+    },
+    "2024": {
+     "klb": 4503.0,
+     "price": 55.2
+    },
+    "2025": {
+     "klb": 3258.0,
+     "price": 61.44
+    }
+   },
+   "unknown": {
+    "2021": {
+     "klb": 81.0,
+     "price": 29.7
+    },
+    "2022": {
+     "klb": 17.0,
+     "price": 31.4
+    },
+    "2023": {
+     "klb": 54.0,
+     "price": 33.11
+    },
+    "2024": {
+     "klb": "W",
+     "price": "W"
+    },
+    "2025": {
+     "klb": "W",
+     "price": "W"
+    }
+   },
+   "Total Foreign": {
+    "2021": {
+     "klb": 44263.0,
+     "price": 33.4
+    },
+    "2022": {
+     "klb": 38467.0,
+     "price": 38.45
+    },
+    "2023": {
+     "klb": 49239.0,
+     "price": 43.95
+    },
+    "2024": {
+     "klb": 51590.0,
+     "price": 53.6
+    },
+    "2025": {
+     "klb": 43495.0,
+     "price": 59.51
+    }
+   },
+   "United States": {
+    "2021": {
+     "klb": 2474.0,
+     "price": 43.04
+    },
+    "2022": {
+     "klb": 2052.0,
+     "price": 50.96
+    },
+    "2023": {
+     "klb": 2386.0,
+     "price": 40.63
+    },
+    "2024": {
+     "klb": 4331.0,
+     "price": 42.17
+    },
+    "2025": {
+     "klb": 3376.0,
+     "price": 44.97
+    }
+   },
+   "Total Purchases": {
+    "2021": {
+     "klb": 46736.0,
+     "price": 33.91
+    },
+    "2022": {
+     "klb": 40519.0,
+     "price": 39.08
+    },
+    "2023": {
+     "klb": 51625.0,
+     "price": 43.8
+    },
+    "2024": {
+     "klb": 55921.0,
+     "price": 52.71
+    },
+    "2025": {
+     "klb": 46871.0,
+     "price": 58.46
+    }
+   }
+  },
+  "unit": "thousand pounds U3O8 equivalent; USD per pound",
+  "source": {
+   "name": "U.S. Energy Information Administration, Uranium Marketing Annual Report, Table 3",
+   "url": "https://www.eia.gov/uranium/marketing/",
+   "file": "https://www.eia.gov/uranium/marketing/xls/umartable3figure5.xlsx",
+   "licence": "Public domain (U.S. Government work)",
+   "licence_url": "https://www.eia.gov/about/copyrights_reuse.php"
+  },
+  "note": "W = withheld by EIA to avoid disclosing individual company data."
+ },
+ "esa": {
+  "prices": {
+   "year": 2025,
+   "multiannual": {
+    "eur_kgu": 131.37,
+    "usd_lb": 54.7,
+    "prev_eur_kgu": 142.26,
+    "prev_usd_lb": 59.18
+   },
+   "spot": {
+    "eur_kgu": 168.92,
+    "usd_lb": 70.33,
+    "prev_eur_kgu": 132.32,
+    "prev_usd_lb": 53.59
+   },
+   "new_multiannual": {
+    "eur_kgu": 165.76,
+    "usd_lb": 69.01,
+    "prev_eur_kgu": 155.5,
+    "prev_usd_lb": 62.98
+   },
+   "eur_usd": 1.13
+  },
+  "origin": [
+   {
+    "origin": "Canada",
+    "tu": 5384.0,
+    "share": 36.68,
+    "change": 13.56
+   },
+   {
+    "origin": "Kazakhstan",
+    "tu": 2981.0,
+    "share": 20.31,
+    "change": -12.11
+   },
+   {
+    "origin": "Russia",
+    "tu": 2346.0,
+    "share": 15.98,
+    "change": 7.37
+   },
+   {
+    "origin": "Uzbekistan",
+    "tu": 1522.0,
+    "share": 10.37,
+    "change": 511.83
+   },
+   {
+    "origin": "Australia",
+    "tu": 1379.0,
+    "share": 9.39,
+    "change": -6.46
+   },
+   {
+    "origin": "Namibia",
+    "tu": 842.0,
+    "share": 5.74,
+    "change": 476.33
+   },
+   {
+    "origin": "Niger",
+    "tu": 33.0,
+    "share": 0.23,
+    "change": -97.14
+   },
+   {
+    "origin": "Malawi",
+    "tu": 28.0,
+    "share": 0.19,
+    "change": 844.57
+   },
+   {
+    "origin": "South Africa",
+    "tu": 26.0,
+    "share": 0.18,
+    "change": 100.0
+   },
+   {
+    "origin": "Kyrgyzstan",
+    "tu": 22.0,
+    "share": 0.15,
+    "change": 100.0
+   },
+   {
+    "origin": "China",
+    "tu": 0.0,
+    "share": 0.0,
+    "change": -100.0
+   },
+   {
+    "origin": "EU",
+    "tu": 0.0,
+    "share": 0.0,
+    "change": 0.0
+   },
+   {
+    "origin": "Re-enriched tails",
+    "tu": 0.0,
+    "share": 0.0,
+    "change": 0.0
+   },
+   {
+    "origin": "Other",
+    "tu": 115.0,
+    "share": 0.79,
+    "change": 100.0
+   },
+   {
+    "origin": "Total",
+    "tu": 14678.0,
+    "share": 100.0,
+    "change": 4.94
+   }
+  ],
+  "origin_year": 2025,
+  "source": {
+   "name": "Euratom Supply Agency (ESA), Market Observatory",
+   "url": "https://euratom-supply.ec.europa.eu/activities/market-observatory_en",
+   "licence": "CC BY 4.0 (European Commission reuse policy)",
+   "licence_url": "https://commission.europa.eu/legal-notice_en",
+   "acknowledgement": "Source: Euratom Supply Agency. \u00a9 European Union. Reformatted by GFI."
+  },
+  "note": "Weighted-average prices paid by EU utilities for natural uranium delivered in the year; spot, multiannual and new (last three years) multiannual contracts. Origin in tonnes of uranium (tU)."
+ }
 }

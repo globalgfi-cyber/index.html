@@ -9,6 +9,8 @@
   --series-us: #257de0;   /* categorical slot 1 */
   --series-gb: #f47230;   /* categorical slot 2 */
   --series-3: #00b894;    /* categorical slot 3 */
+  --series-de: #00b894;   /* Germany = slot 3 */
+  --series-au: #f2a600;   /* Australia = categorical slot 4 */
   /* ordinal ramp for project stage (most mature = darkest) */
   --stage-operational: #0e3d7e;
   --stage-construction: #1b64be;
@@ -68,7 +70,7 @@
 /* Charts */
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart text { font-family: 'Poppins', sans-serif; font-size: 12px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.chart text { pointer-events: none; font-family: 'Poppins', sans-serif; font-size: 12px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .chart .lbl { fill: var(--text-primary); font-size: 12px; }
 .tip {
   position: absolute; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .12s;

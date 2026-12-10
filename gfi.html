@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Poppins:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -20,7 +20,14 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="gfi.html" class="active">GFI</a>
-        <a href="data.html">Data</a>
+        <div class="dd">
+          <button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-data">Data</button>
+          <div class="dd-menu" id="dd-data">
+            <a href="data.html"><span>Energy Market Data</span><small>Oil, uranium, EU imports, Finland</small></a>
+            <a href="bess.html"><span>BESS Market Monitor</span><small>Battery storage in four markets</small></a>
+            <a href="sources.html"><span>Data sources &amp; licences</span><small>Where the data comes from</small></a>
+          </div>
+        </div>
         <a href="who-we-are.html">Who we are</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -81,5 +88,6 @@
       </nav>
     </div>
   </footer>
+  <script src="nav.js?v=1" defer></script>
 </body>
 </html>

@@ -30,6 +30,7 @@
     return out;
   }
   function tooltip(box) {
+    box.querySelectorAll('.tip').forEach(function (n) { n.remove(); });
     var t = document.createElement('div'); t.className = 'tip'; box.appendChild(t);
     return {
       show: function (html, x, y) {
@@ -259,14 +260,107 @@
     }
     draw();
     window.addEventListener('resize', debounce(draw));
-    $('u-note').textContent = U.note + (U.release ? ' Latest release: ' + U.release + '.' : '');
+    $('u-note').textContent = (CUR.code === 'EUR' ? U.note.replace('Nominal dollars.', 'Nominal prices, converted to euros by GFI.') : U.note) +
+      (U.release ? ' Latest release: ' + U.release + '.' : '');
+  }
+
+  // EU prices (Euratom Supply Agency) and origin of uranium: EU vs US
+  function renderUraniumMore(U, T) {
+    var E = U.esa, O = U.us_origin;
+    if (E && $('esa-tiles')) {
+      var P = E.prices;
+      var val = function (usd, year) {  // USD per lb, or euros with the ECB annual average of that year
+        if (usd == null) return null;
+        if (!T) return usd;
+        var r = T.year(year);
+        return r ? usd / r : null;
+      };
+      var t = function (label, k) {
+        var x = P[k], v = val(x.usd_lb, P.year), pv = val(x.prev_usd_lb, P.year - 1);
+        return tile(label + ' ' + P.year, v == null ? '–' : CUR.s + nf2.format(v),
+          'per lb U₃O₈ · ' + (pv ? delta(pct(v, pv)) + ' vs ' + (P.year - 1) + ' · ' : '') + 'ESA: €' + nf2.format(x.eur_kgu) + '/kgU');
+      };
+      var us = U.series.filter(function (d) { return d.year === P.year; })[0];
+      $('esa-tiles').innerHTML = t('EU spot contracts', 'spot') + t('EU multiannual contracts', 'multiannual') +
+        t('EU new multiannual', 'new_multiannual') +
+        tile('U.S. average ' + P.year, us && val(us.total, P.year) != null ? CUR.s + nf2.format(val(us.total, P.year)) : '–', 'per lb U₃O₈e, all contracts (EIA), for comparison');
+    }
+    if (!(E && E.origin && O) || !$('origin-chart')) return;
+    var oy = String(E.origin_year), usY = O.countries['Total Purchases'] && O.countries['Total Purchases'][oy] ? oy : String(O.years[O.years.length - 1]);
+    var usTot = O.countries['Total Purchases'][usY].klb;
+    var euTot = E.origin.filter(function (r) { return r.origin === 'Total'; })[0];
+    euTot = euTot ? euTot.tu : E.origin.reduce(function (a, r) { return a + r.tu; }, 0);
+    var alias = { 'European Union': 'EU', 'unknown': null, 'Total Foreign': null, 'Total Purchases': null, 'Total': null, 'Other': null };
+    var rows = {}, usKnown = 0, euKnown = 0;
+    function rowFor(name) { return rows[name] || (rows[name] = { name: name, eu: null, us: null }); }
+    E.origin.forEach(function (r) {
+      var n = r.origin in alias ? alias[r.origin] : r.origin;
+      if (!n || !r.tu) return;
+      var x = rowFor(n); x.eu = { share: r.tu / euTot * 100, tu: r.tu, change: r.change }; euKnown += r.tu;
+    });
+    Object.keys(O.countries).forEach(function (k) {
+      var n = k in alias ? alias[k] : k, v = O.countries[k][usY];
+      if (!n || !v) return;
+      if (v.klb === 'W') { rowFor(n).usW = true; return; }
+      if (!v.klb) return;
+      var x = rowFor(n); x.us = { share: v.klb / usTot * 100, klb: v.klb, price: v.price }; usKnown += v.klb;
+    });
+    var list = Object.keys(rows).map(function (k) { return rows[k]; })
+      .filter(function (r) { return r.eu || r.us; })
+      .sort(function (a, b) { return Math.max(b.eu ? b.eu.share : 0, b.us ? b.us.share : 0) - Math.max(a.eu ? a.eu.share : 0, a.us ? a.us.share : 0); });
+    list.push({ name: 'Other or withheld', other: true,
+      eu: euTot - euKnown > 0 ? { share: (euTot - euKnown) / euTot * 100, tu: euTot - euKnown } : null,
+      us: usTot - usKnown > 0 ? { share: (usTot - usKnown) / usTot * 100, klb: usTot - usKnown } : null });
+    $('origin-legend').innerHTML = '<span><i style="background:' + C.eu + '"></i>EU utilities (' + oy + ')</span><span><i style="background:' + C.u + '"></i>U.S. reactor operators (' + usY + ')</span>';
+    var box = $('origin-chart'), tip = tooltip(box);
+    function draw() {
+      box.querySelectorAll('svg').forEach(function (n) { n.remove(); });
+      var Wd = box.clientWidth, small = Wd < 600, bh = 12, gap = 2, rowH = bh * 2 + gap + 16;
+      var m = { t: 4, r: 52, b: 26, l: small ? 96 : 150 }, iw = Wd - m.l - m.r, H = m.t + m.b + list.length * rowH;
+      var xt = ticks(0, Math.max.apply(null, list.map(function (r) { return Math.max(r.eu ? r.eu.share : 0, r.us ? r.us.share : 0); })), 4), xmax = xt[xt.length - 1];
+      var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': 'Share of uranium deliveries by origin country, EU utilities and U.S. reactor operators' });
+      box.insertBefore(svg, box.firstChild);
+      var g = el('g', { transform: 'translate(' + m.l + ',' + m.t + ')' }, svg), ih = list.length * rowH;
+      xt.forEach(function (v, i) {
+        var x = v / xmax * iw;
+        el('line', { x1: x, x2: x, y1: 0, y2: ih, stroke: i === 0 ? color('--axis') : color('--grid') }, g);
+        el('text', { x: x, y: ih + 18, 'text-anchor': i === 0 ? 'start' : 'middle' }, g).textContent = v + (i === xt.length - 1 ? ' %' : '');
+      });
+      list.forEach(function (r, k) {
+        var y = k * rowH + 6;
+        el('text', { x: -10, y: y + bh + 5, 'text-anchor': 'end', class: 'lbl' }, g).textContent = r.name;
+        [['eu', C.eu], ['us', C.u]].forEach(function (p, j) {
+          var d = r[p[0]], yy = y + j * (bh + gap);
+          if (d) {
+            var w = Math.max(d.share / xmax * iw, 1), rr = Math.min(4, w, bh / 2);
+            el('path', { d: 'M0,' + yy + 'H' + (w - rr) + 'Q' + w + ',' + yy + ' ' + w + ',' + (yy + rr) + 'V' + (yy + bh - rr) + 'Q' + w + ',' + (yy + bh) + ' ' + (w - rr) + ',' + (yy + bh) + 'H0Z', fill: p[1] }, g);
+            el('text', { x: w + 6, y: yy + bh - 2 }, g).textContent = nf1.format(d.share) + ' %';
+          } else if (p[0] === 'us' && r.usW) {
+            el('text', { x: 4, y: yy + bh - 2 }, g).textContent = 'withheld';
+          }
+        });
+        var hit = el('rect', { x: -m.l, y: k * rowH, width: Wd, height: rowH, fill: 'transparent' }, g);
+        function show(ev) {
+          var b = box.getBoundingClientRect();
+          var eu = r.eu ? nf1.format(r.eu.share) + ' % · ' + nf0.format(r.eu.tu) + ' tU' + (r.eu.change != null && !r.other ? ' · ' + delta(r.eu.change) + ' y/y' : '') : '–';
+          var usv = r.us ? nf1.format(r.us.share) + ' % · ' + nf1.format(r.us.klb / 1000) + ' M lb' + (r.us.price ? ' · $' + nf2.format(r.us.price) + '/lb' : '') : (r.usW ? 'withheld by EIA' : '–');
+          tip.show('<b>' + r.name + '</b>' + row(C.eu, 'EU ' + oy, eu) + row(C.u, 'U.S. ' + usY, usv),
+            (ev.touches ? ev.touches[0].clientX : ev.clientX) - b.left, (ev.touches ? ev.touches[0].clientY : ev.clientY) - b.top);
+        }
+        hit.addEventListener('mousemove', show);
+        hit.addEventListener('touchstart', show, { passive: true });
+        hit.addEventListener('mouseleave', tip.hide);
+      });
+    }
+    draw();
+    window.addEventListener('resize', debounce(draw));
   }
 
   // ---------------- BESS summary ----------------
   function renderBess(S) {
     var t = S.total_mw, gw = function (mw) { return nf1.format(mw / 1000) + ' GW'; };
     $('bess-tiles').innerHTML =
-      tile('Operational', gw(t.operational), 'US and UK combined') +
+      tile('Operational', gw(t.operational), 'US, UK, Germany and Australia') +
       tile('Under construction', gw(t.construction), 'Projects being built') +
       tile('Consented & in planning', gw(t.consented + t.planning), 'Approved or seeking approval') +
       tile('Projects tracked', nf0.format(S.projects), 'Searchable project database');
@@ -612,7 +706,7 @@
       function (p) { var d = imbBy[p[0]]; return row(C.eu, 'Average', '€' + nf2.format(d.avg)) + row('transparent', 'Lowest', '€' + nf2.format(d.min)) + row('transparent', 'Highest', '€' + nf2.format(d.max)); });
   }
 
-  function load(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
+  function load(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
   var fxP = load('data/markets/fx.json').catch(function () { return null; });
   fxP.then(function (FX) {
     if (!FX && CUR.code === 'EUR') CUR = { code: 'USD', s: '$' };  // no rates: fall back to dollars
@@ -621,7 +715,7 @@
     var oilP = load('data/markets/oil.json');
     oilP.then(function (O) { renderOil(T ? toEurOil(O, T) : O); })
       .catch(function () { $('oil-tiles').innerHTML = '<p class="empty">Oil data could not be loaded.</p>'; });
-    load('data/markets/uranium.json').then(function (U) { renderUranium(T ? toEurUranium(U, T) : U); })
+    load('data/markets/uranium.json').then(function (U) { renderUranium(T ? toEurUranium(U, T) : U); renderUraniumMore(U, T); })
       .catch(function () { $('u-tiles').innerHTML = '<p class="empty">Uranium data could not be loaded.</p>'; });
     Promise.all([load('data/markets/eurostat.json'), oilP]).then(function (r) {
       renderImports(T ? toEurImports(r[0], T) : r[0], T ? toEurOil(r[1], T) : r[1]); renderDependency(r[0]);

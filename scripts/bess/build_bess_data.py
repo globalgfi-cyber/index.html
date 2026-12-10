@@ -1,7 +1,9 @@
 """Build the open BESS dataset for the GFI BESS Market Monitor.
 
 Pipeline (matches the planned architecture):
-  1. External sources  - EIA-860M (USA, public domain), REPD (UK, Open Government Licence v3.0)
+  1. External sources  - EIA-860M (USA, public domain), REPD (UK, Open Government Licence v3.0),
+                         Marktstammdatenregister (Germany, Datenlizenz Deutschland - Namensnennung 2.0),
+                         AEMO NEM Generation Information (Australia, AEMO copyright permission with attribution)
   2. Ingestion         - find the newest published file, download it
   3. Processing        - keep battery storage only, normalise units/status, merge generators
                          into projects, drop superseded and duplicate records, validate
@@ -21,7 +23,10 @@ import math
 import pathlib
 import re
 import sys
+import time
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import defaultdict
 
 import openpyxl
@@ -33,6 +38,12 @@ THIS_YEAR = dt.date.today().year
 
 EIA_PAGE = "https://www.eia.gov/electricity/data/eia860m/"
 REPD_PAGE = "https://www.gov.uk/government/publications/renewable-energy-planning-database-monthly-extract"
+MASTR_PAGE = "https://www.marktstammdatenregister.de/MaStR/Datendownload"
+AEMO_PAGE = ("https://www.aemo.com.au/energy-systems/electricity/national-electricity-market-nem/"
+             "nem-forecasting-and-planning/forecasting-and-planning-data/generation-information")
+AEMO_FILE = ("https://www.aemo.com.au/-/media/files/electricity/nem/planning_and_forecasting/"
+             "generation_information/{y}/nem-generation-information-{m}-{y}.xlsx")
+LARGE_KW = 1000  # German units of 1 MW and above are listed one by one; smaller ones only as totals
 
 SOURCES = {
     "US": {
@@ -47,6 +58,20 @@ SOURCES = {
         "licence": "Open Government Licence v3.0",
         "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
         "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    },
+    "DE": {
+        "name": "Bundesnetzagentur, Marktstammdatenregister (MaStR), public full data export",
+        "url": MASTR_PAGE,
+        "licence": "Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0)",
+        "licence_url": "https://www.govdata.de/dl-de/by-2-0",
+        "attribution": "Data: Bundesnetzagentur, Marktstammdatenregister, dl-de/by-2-0. Modified by GFI: battery units filtered, units at one location merged, small units aggregated.",
+    },
+    "AU": {
+        "name": "Australian Energy Market Operator (AEMO), NEM Generation Information",
+        "url": AEMO_PAGE,
+        "licence": "AEMO copyright permission: use for any purpose with accurate attribution",
+        "licence_url": "https://www.aemo.com.au/privacy-and-legal-notices/copyright-permissions",
+        "attribution": "Source: AEMO, NEM Generation Information. AEMO is the author of the source material; GFI has filtered and aggregated it.",
     },
 }
 
@@ -299,6 +324,205 @@ def repd_projects(rows: list[dict]) -> list[dict]:
     return out
 
 
+# ---------- Germany: Marktstammdatenregister ---------------------------------
+
+class HttpFile(io.RawIOBase):
+    """Read-only file over HTTP range requests, so single members of the ~3 GB MaStR zip
+    can be read without downloading the whole archive."""
+
+    def __init__(self, url: str):
+        self.url, self.pos = url, 0
+        # size from a one-byte range request (the server does not always answer HEAD)
+        r = self._get(0, 0)
+        self.size = int(r[1].split("/")[-1])
+
+    def _get(self, start: int, end: int) -> tuple[bytes, str]:
+        req = urllib.request.Request(self.url, headers={**UA, "Range": f"bytes={start}-{end}"})
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    return r.read(), r.headers.get("Content-Range", "")
+            except Exception:
+                if attempt == 5:
+                    raise
+                time.sleep(5 * (attempt + 1))
+
+    def seekable(self): return True
+    def readable(self): return True
+    def tell(self): return self.pos
+
+    def seek(self, off, whence=0):
+        self.pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
+        return self.pos
+
+    def readinto(self, b):
+        n = min(len(b), self.size - self.pos)
+        if n <= 0:
+            return 0
+        d, _ = self._get(self.pos, self.pos + n - 1)
+        b[:len(d)] = d
+        self.pos += len(d)
+        return len(d)
+
+
+def mastr_records(z: zipfile.ZipFile, prefix: str, tag: str):
+    names = sorted(n for n in z.namelist() if re.fullmatch(prefix + r"(_\d+)?\.xml", n))
+    for name in names:
+        with z.open(name) as f:
+            for _, e in ET.iterparse(f):
+                if e.tag == tag:
+                    yield {c.tag: c.text for c in e}
+                    e.clear()
+
+
+def fetch_mastr() -> tuple[list[dict], dict, str]:
+    page = get(MASTR_PAGE).decode("utf-8", "replace")
+    m = re.search(r'href="(https://download\.marktstammdatenregister\.de/Gesamtdatenexport_\d{8}[^"]*\.zip)"', page)
+    if not m:
+        raise RuntimeError("MaStR export link not found")
+    url = m.group(1)
+    z = zipfile.ZipFile(io.BufferedReader(HttpFile(url), buffer_size=16 << 20))
+    cat = {}
+    with z.open("Katalogwerte.xml") as f:
+        for _, e in ET.iterparse(f):
+            if e.tag == "Katalogwert":
+                d = {c.tag: c.text for c in e}
+                cat[d.get("Id")] = d.get("Wert")
+                e.clear()
+    st_map = {"In Betrieb": "operational", "In Planung": "planning"}
+    sites: dict[tuple, dict] = {}
+    large_sse: dict[str, tuple] = {}
+    small_sse: dict[int, float] = {}  # storage-plant number -> kW, for operational small battery units
+    small = {"units": 0, "mw": 0.0, "mwh": 0.0, "added": defaultdict(float)}
+    for r in mastr_records(z, "EinheitenStromSpeicher", "EinheitStromSpeicher"):
+        if cat.get(r.get("Technologie")) != "Batterie":
+            continue
+        status = st_map.get(cat.get(r.get("EinheitBetriebsstatus")))
+        kw = num(r.get("Bruttoleistung"))
+        if not status or not kw or kw <= 0:
+            continue
+        date = r.get("Inbetriebnahmedatum") if status == "operational" else r.get("GeplantesInbetriebnahmedatum")
+        year = int(date[:4]) if date else None
+        if kw < LARGE_KW:
+            if status == "operational":  # small systems: totals only (most are household batteries)
+                small["units"] += 1
+                small["mw"] += kw / 1000
+                sse = r.get("SpeMastrNummer") or ""
+                if sse[3:].isdigit():
+                    small_sse[int(sse[3:])] = small_sse.get(int(sse[3:]), 0) + kw
+                if year:
+                    small["added"][year] += kw / 1000
+            continue
+        key = (r.get("LokationMaStRNummer") or r.get("EinheitMastrNummer"), status)
+        p = sites.get(key)
+        if p is None:
+            p = sites[key] = {
+                "id": "DE-" + (r.get("EinheitMastrNummer") or ""), "c": "DE",
+                "n": (r.get("NameStromerzeugungseinheit") or "").strip(), "o": "",
+                "r": cat.get(r.get("Bundesland"), "") or "", "s": status,
+                "mw": 0.0, "mwh": None, "y": year,
+                "lat": num(r.get("Breitengrad")), "lon": num(r.get("Laengengrad")),
+            }
+        p["mw"] += kw / 1000
+        if year and (p["y"] is None or year < p["y"]):
+            p["y"] = year
+        if r.get("SpeMastrNummer"):
+            large_sse[r["SpeMastrNummer"]] = key
+    for r in mastr_records(z, "AnlagenStromSpeicher", "AnlageStromSpeicher"):
+        kwh = num(r.get("NutzbareSpeicherkapazitaet"))
+        if not kwh:
+            continue
+        key = large_sse.get(r.get("MaStRNummer"))
+        if key:
+            sites[key]["mwh"] = (sites[key]["mwh"] or 0) + kwh / 1000
+        else:
+            sse = r.get("MaStRNummer") or ""
+            kw = small_sse.get(int(sse[3:])) if sse[3:].isdigit() else None
+            if kw and kwh <= kw * 24:  # skip implausible entries (over 24 h of storage)
+                small["mwh"] += kwh / 1000
+    out = []
+    for p in sites.values():
+        if p["lat"] is not None and p["lon"] is not None:
+            p["lat"], p["lon"] = round(p["lat"], 5), round(p["lon"], 5)
+        out.append(p)
+    small_summary = {
+        "units": small["units"], "mw": r1(small["mw"]), "mwh": r1(small["mwh"]),
+        "threshold_mw": LARGE_KW / 1000,
+        "added": [{"year": y, "mw": r1(v)} for y, v in sorted(small["added"].items()) if 2010 <= y <= THIS_YEAR],
+    }
+    return out, small_summary, url
+
+
+# ---------- Australia: AEMO NEM Generation Information -----------------------
+
+def fetch_aemo() -> tuple[openpyxl.Workbook, str]:
+    """AEMO publishes the file quarterly with a predictable name; try the newest month first."""
+    names = {1: ["jan", "january"], 2: ["feb", "february"], 3: ["mar", "march"], 4: ["apr", "april"],
+             5: ["may"], 6: ["jun", "june"], 7: ["july", "jul"], 8: ["aug", "august"],
+             9: ["sep", "september"], 10: ["oct", "october"], 11: ["nov", "november"], 12: ["dec", "december"]}
+    d = dt.date.today().replace(day=1)
+    for _ in range(15):
+        for m in names[d.month]:
+            url = AEMO_FILE.format(y=d.year, m=m)
+            try:
+                data = get(url, timeout=120)
+            except Exception:
+                continue
+            if data[:2] == b"PK":
+                return openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True), url
+        d = (d - dt.timedelta(days=1)).replace(day=1)
+    raise RuntimeError("No AEMO Generation Information file found")
+
+
+AEMO_STATUS = {
+    "In Service": "operational",
+    "In Commissioning": "construction",
+    "Committed": "construction",
+    "Committed*": "construction",
+    "Anticipated": "consented",
+    "Publicly Announced": "planning",
+}
+AEMO_REGION = {"NSW1": "New South Wales", "QLD1": "Queensland", "VIC1": "Victoria", "SA1": "South Australia", "TAS1": "Tasmania"}
+
+
+def aemo_projects(wb) -> list[dict]:
+    it = wb["Generator Information"].iter_rows(values_only=True)
+    header = None
+    for row in it:
+        if row and row[0] == "AEMO Survey ID":
+            header = [str(c).strip() if c is not None else "" for c in row]
+            break
+    if header is None:
+        raise RuntimeError("AEMO header row not found")
+    sites: dict[tuple, dict] = {}
+    for row in it:
+        r = dict(zip(header, row))
+        if str(r.get("Technology Type") or "").strip() != "Battery Storage":
+            continue
+        status = AEMO_STATUS.get(str(r.get("Commitment Status") or "").strip())
+        mw = num(r.get("Agg Nameplate Capacity (MW AC)"))
+        if not status or not mw or mw <= 0:
+            continue
+        key = (r.get("AEMO Survey ID"), status)
+        when = r.get("Full Commercial Use Date")
+        year = when.year if isinstance(when, (dt.date, dt.datetime)) else None
+        p = sites.get(key)
+        if p is None:
+            p = sites[key] = {
+                "id": f"AU-{r.get('AEMO Survey ID')}-{status[:3]}", "c": "AU",
+                "n": str(r.get("Site Name") or "").strip(), "o": str(r.get("Site Owner") or "").strip(),
+                "r": AEMO_REGION.get(str(r.get("Region") or "").strip(), str(r.get("Region") or "")),
+                "s": status, "mw": 0.0, "mwh": None, "y": year, "lat": None, "lon": None,
+            }
+        p["mw"] += mw
+        mwh = num(r.get("Agg Nameplate Storage Capacity (MWh)"))
+        if mwh:
+            p["mwh"] = (p["mwh"] or 0) + mwh
+        if year and (p["y"] is None or year < p["y"]):
+            p["y"] = year
+    return list(sites.values())
+
+
 def validate(projects: list[dict]) -> list[dict]:
     ok = []
     for p in projects:
@@ -306,6 +530,8 @@ def validate(projects: list[dict]) -> list[dict]:
             continue
         if p["y"] and not (2000 <= p["y"] <= THIS_YEAR + 10):
             p["y"] = None
+        if p["mwh"] and p["mwh"] > p["mw"] * MAX_HOURS:
+            p["mwh"] = None  # implausible energy figure (data-entry error in the source), not shown
         p["mw"] = r1(p["mw"])
         p["mwh"] = r1(p["mwh"])
         ok.append(p)
@@ -315,6 +541,8 @@ def validate(projects: list[dict]) -> list[dict]:
 # ---------- 4. aggregates ----------------------------------------------------
 
 STATUSES = ["operational", "construction", "consented", "planning"]
+MAX_HOURS = 12        # battery durations above this are treated as source errors
+MIN_YEAR_SHARE = 0.8  # a country enters the growth chart only if most operational MW has a start year
 
 
 def summarise(projects: list[dict]) -> dict:
@@ -332,9 +560,15 @@ def summarise(projects: list[dict]) -> dict:
             "avg_duration_h": r1(sum(p["mwh"] for p in with_mwh) / sum(p["mw"] for p in with_mwh)) if with_mwh else None,
             "avg_operational_mw": r1(sum(p["mw"] for p in op) / len(op)) if op else None,
         }
+    growth_countries = []
+    for c in countries:
+        op = [p for p in projects if p["c"] == c and p["s"] == "operational"]
+        total = sum(p["mw"] for p in op)
+        if total and sum(p["mw"] for p in op if p["y"]) / total >= MIN_YEAR_SHARE:
+            growth_countries.append(c)
     additions: dict[int, dict] = defaultdict(lambda: defaultdict(float))
     for p in projects:
-        if p["s"] == "operational" and p["y"] and p["y"] >= 2010:
+        if p["c"] in growth_countries and p["s"] == "operational" and p["y"] and p["y"] >= 2010:
             additions[p["y"]][p["c"]] += p["mw"]
     growth = [{"year": y, **{c: r1(v) for c, v in sorted(additions[y].items())}}
               for y in sorted(additions)]
@@ -345,7 +579,7 @@ def summarise(projects: list[dict]) -> dict:
     pipeline = [{"year": y, **{c: r1(v) for c, v in sorted(pipeline_by_year[y].items())}}
                 for y in sorted(pipeline_by_year) if y <= THIS_YEAR + 5]
     total = {s: r1(sum(v["mw"][s] for v in countries.values())) for s in STATUSES}
-    return {"countries": countries, "growth": growth, "planned_online": pipeline, "total_mw": total,
+    return {"countries": countries, "growth": growth, "growth_countries": growth_countries, "planned_online": pipeline, "total_mw": total,
             "projects": len(projects)}
 
 
@@ -374,6 +608,24 @@ def main():
     except Exception as e:
         print("REPD failed:", e, file=sys.stderr)
 
+    small = None
+    try:
+        de, small, url = fetch_mastr()
+        projects += de
+        fetched["DE"] = {"file": url, "records": len(de)}
+        print(f"MaStR: {len(de)} sites of 1 MW+, {small['units']} smaller operational units from {url}")
+    except Exception as e:
+        print("MaStR failed:", e, file=sys.stderr)
+
+    try:
+        wb, url = fetch_aemo()
+        au = aemo_projects(wb)
+        projects += au
+        fetched["AU"] = {"file": url, "records": len(au)}
+        print(f"AEMO: {len(au)} projects from {url}")
+    except Exception as e:
+        print("AEMO failed:", e, file=sys.stderr)
+
     if not projects:
         sys.exit("No data fetched; keeping the previous dataset.")
 
@@ -387,6 +639,9 @@ def main():
                 projects += kept
                 print(f"{c}: kept {len(kept)} previous records")
 
+    if small is None and (OUT / "summary.json").exists():
+        small = json.loads((OUT / "summary.json").read_text()).get("small_systems", {}).get("DE")
+
     projects = validate(projects)
     projects.sort(key=lambda p: (-p["mw"], p["n"]))
 
@@ -394,18 +649,23 @@ def main():
         "generated": now,
         "sources": {c: {**SOURCES[c], **fetched.get(c, {"file": None, "note": "previous data kept"})}
                     for c in SOURCES},
-        "countries": {"US": "United States", "GB": "United Kingdom"},
+        "countries": {"US": "United States", "GB": "United Kingdom", "DE": "Germany", "AU": "Australia"},
         "status_labels": {"operational": "Operational", "construction": "Under construction",
                           "consented": "Consented", "planning": "In planning"},
         "notes": [
             "Capacity is nameplate power capacity in MW (AC). Energy capacity (MWh) is reported by EIA for operating US systems only.",
             "US records are EIA generator entries merged to plant level. UK records are REPD sites; superseded ('Revised'), refused, withdrawn, expired and abandoned applications are excluded.",
             "UK REPD covers projects of 150 kW and above that require planning permission; very small systems are not included.",
+            "Germany: battery units of 1 MW and above from the Marktstammdatenregister, merged by location. MaStR has no separate construction or consent stages, so all registered planned units are shown as 'In planning'. Smaller units (mostly household batteries) are shown only as national totals.",
+            "Australia: AEMO NEM Generation Information covers the National Electricity Market (Queensland, New South Wales, Victoria, South Australia and Tasmania); Western Australia and the Northern Territory are not included. 'Committed' and 'In commissioning' are shown as under construction, 'Anticipated' as consented and 'Publicly announced' as in planning. AEMO reports a start date for only some operating batteries, so Australia is left out of the growth chart.",
+            "Energy capacity (MWh) figures implying more than 12 hours of storage are treated as source data errors and not shown.",
+            "German planned units are shown as registered; some planned dates have already passed.",
         ],
     }
     (OUT / "projects.json").write_text(json.dumps({"meta": {"generated": now}, "projects": projects},
                                                   ensure_ascii=False, separators=(",", ":")))
-    (OUT / "summary.json").write_text(json.dumps({"meta": meta, **summarise(projects)},
+    (OUT / "summary.json").write_text(json.dumps({"meta": meta, **summarise(projects),
+                                                  "small_systems": {"DE": small} if small else {}},
                                                  ensure_ascii=False, indent=1))
     print(f"Wrote {len(projects)} projects to {OUT}")
 

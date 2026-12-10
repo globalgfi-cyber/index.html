@@ -9,6 +9,10 @@ Eurostat (re-use authorised, also commercially, with source acknowledgement; Com
   Energy import dependency (nrg_ind_id), % by fuel, EU-27 countries, annual
   Crude oil import prices (nrg_ti_coifpm), CIF average USD/barrel, monthly
 
+  Uranium  - Uranium Marketing Annual Report, Table 3: U.S. purchases by origin country
+Euratom Supply Agency (ESA), Market Observatory (European Commission site, CC BY 4.0):
+  EU natural uranium price indices and origin of uranium delivered to EU utilities
+
 European Central Bank (free use with the ECB cited as source; modifications must be stated):
   USD/EUR reference rates, daily, monthly and annual averages - used to show prices in euros
 
@@ -108,6 +112,97 @@ def uranium() -> dict:
         "note": "Annual weighted-average price paid by owners and operators of U.S. civilian nuclear power reactors, "
                 "covering spot and long-term contract deliveries. Not a spot price. Nominal dollars.",
     }
+
+
+UMAR_T3 = "https://www.eia.gov/uranium/marketing/xls/umartable3figure5.xlsx"
+ESA_PAGE = "https://euratom-supply.ec.europa.eu/activities/market-observatory_en"
+ESA_SOURCE = {"name": "Euratom Supply Agency (ESA), Market Observatory", "url": ESA_PAGE,
+              "licence": "CC BY 4.0 (European Commission reuse policy)",
+              "licence_url": "https://commission.europa.eu/legal-notice_en",
+              "acknowledgement": "Source: Euratom Supply Agency. © European Union. Reformatted by GFI."}
+
+
+def us_origin() -> dict:
+    """EIA UMAR Table 3: purchases (thousand lb U3O8e) and price by origin country, latest two delivery years."""
+    wb = openpyxl.load_workbook(io.BytesIO(get(UMAR_T3)), read_only=True, data_only=True)
+    rows = list(wb.worksheets[0].iter_rows(values_only=True))
+    years = None
+    out: dict[str, dict] = {}
+    for r in rows:
+        vals = [x for x in r if x not in (None, "")]
+        if vals and all(isinstance(v, str) and v.startswith("Deliveries in") for v in vals):
+            years = [int(v.split()[-1]) for v in vals]
+            continue
+        if years and r and isinstance(r[0], str) and r[0].strip() not in ("Origin country",) and len(r) >= 1 + 2 * len(years):
+            name = r[0].strip()
+            if name.lower().startswith(("data source", "note", "figure", "w =")):
+                break
+            q = lambda i: r[1 + 2 * i]
+            pr = lambda i: r[2 + 2 * i]
+            num_or = lambda v: round(float(v), 2) if isinstance(v, (int, float)) else ("W" if v == "W" else None)
+            out[name] = {str(y): {"klb": num_or(q(i)), "price": num_or(pr(i))} for i, y in enumerate(years)}
+    if not years or len(out) < 5:
+        raise RuntimeError("UMAR Table 3 not parsed")
+    return {"years": years, "countries": out, "unit": "thousand pounds U3O8 equivalent; USD per pound",
+            "source": {"name": "U.S. Energy Information Administration, Uranium Marketing Annual Report, Table 3",
+                       "url": "https://www.eia.gov/uranium/marketing/", "file": UMAR_T3, **EIA_LICENCE},
+            "note": "W = withheld by EIA to avoid disclosing individual company data."}
+
+
+def esa() -> dict:
+    page = get(ESA_PAGE).decode("utf-8", "replace")
+    import html as h
+    text = lambda x: re.sub(r"\s+", " ", h.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+    tables = re.findall(r"<table.*?</table>", page, re.S)
+    def rows(t):
+        return [[text(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", t, re.S)]
+    flat = lambda v: float(v.replace("\u202f", "").replace("\xa0", "").replace(" ", "").replace("%", "").replace(",", "."))
+    # 1. annual price indices (latest year row) and the previous year from the text
+    idx = None
+    for t in tables:
+        rs = rows(t)
+        if rs and rs[0] and rs[0][0] == "Year" and "Spot contracts" in " ".join(rs[0]):
+            for r in rs[2:]:
+                if r and r[0].isdigit() and len(r) >= 7:
+                    y = int(r[0])
+                    if idx is None or y > idx["year"]:
+                        idx = {"year": y, "multiannual": {"eur_kgu": flat(r[1]), "usd_lb": flat(r[2])},
+                               "spot": {"eur_kgu": flat(r[3]), "usd_lb": flat(r[4])},
+                               "new_multiannual": {"eur_kgu": flat(r[5]), "usd_lb": flat(r[6])},
+                               "eur_usd": flat(r[7]) if len(r) > 7 and r[7] else None}
+    if not idx:
+        raise RuntimeError("ESA price table not found")
+    body = text(page)
+    prev = str(idx["year"] - 1)
+    for key, label in (("spot", "ESA spot U"), ("multiannual", "ESA multiannual U"), ("new_multiannual", "MAC-3")):
+        i = body.find(label)
+        seg = body[i:i + 600] if i >= 0 else ""
+        m1 = re.search(r"from EUR ([\d.,]+)\s*/kgU[^)]*" + prev, seg)
+        m2 = re.search(r"from USD ([\d.,]+)\s*/lb[^)]*" + prev, seg)
+        idx[key]["prev_eur_kgu"] = flat(m1.group(1)) if m1 else None
+        idx[key]["prev_usd_lb"] = flat(m2.group(1)) if m2 else None
+    # 2. origin of natural uranium delivered to EU utilities
+    origin = None
+    for t in tables:
+        rs = rows(t)
+        if rs and rs[0] and rs[0][0] == "Origin" and "Share" in " ".join(rs[0]):
+            origin = []
+            for r in rs[1:]:
+                if len(r) < 3 or not r[1]:
+                    continue
+                name = re.sub(r"\s*\(\d+\)$", "", r[0])
+                try:
+                    origin.append({"origin": name, "tu": flat(r[1]), "share": flat(r[2]),
+                                   "change": flat(r[3]) if len(r) > 3 and r[3] not in ("", "-") else None})
+                except ValueError:
+                    continue
+    if not origin:
+        raise RuntimeError("ESA origin table not found")
+    m = re.search(r"Origins of uranium.{0,400}?In (\d{4})", body)
+    return {"prices": idx, "origin": origin, "origin_year": int(m.group(1)) if m else idx["year"],
+            "source": ESA_SOURCE,
+            "note": "Weighted-average prices paid by EU utilities for natural uranium delivered in the year; "
+                    "spot, multiannual and new (last three years) multiannual contracts. Origin in tonnes of uranium (tU)."}
 
 
 ES_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{ds}?format=JSON&lang=EN&{q}"
@@ -218,6 +313,14 @@ def main():
     try:
         u = uranium()
         u["generated"] = now
+        prev_u = json.loads((OUT / "uranium.json").read_text()) if (OUT / "uranium.json").exists() else {}
+        for key, fn in (("us_origin", us_origin), ("esa", esa)):
+            try:
+                u[key] = fn()
+            except Exception as ex:  # keep the previous values for this part
+                print(f"Uranium {key} failed, keeping previous:", ex, file=sys.stderr)
+                if key in prev_u:
+                    u[key] = prev_u[key]
         (OUT / "uranium.json").write_text(json.dumps(u, indent=1))
         print(f"Uranium: {len(u['series'])} years, latest {u['series'][-1]}")
     except Exception as e:

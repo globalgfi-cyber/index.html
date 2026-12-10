@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Poppins:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="bess.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="bess.css?v=4">
 </head>
 <body>
   <header>
@@ -21,7 +21,14 @@
       <nav>
         <a href="index.html">Home</a>
         <a href="gfi.html">GFI</a>
-        <a href="data.html" class="active">Data</a>
+        <div class="dd">
+          <button type="button" class="dd-btn active" aria-expanded="false" aria-controls="dd-data">Data</button>
+          <div class="dd-menu" id="dd-data">
+            <a href="data.html" aria-current="page"><span>Energy Market Data</span><small>Oil, uranium, EU imports, Finland</small></a>
+            <a href="bess.html"><span>BESS Market Monitor</span><small>Battery storage in four markets</small></a>
+            <a href="sources.html"><span>Data sources &amp; licences</span><small>Where the data comes from</small></a>
+          </div>
+        </div>
         <a href="who-we-are.html">Who we are</a>
         <a href="contact.html">Contact</a>
       </nav>
@@ -108,15 +115,27 @@
       <div class="chart" id="u-chart" style="margin-top:28px"></div>
       <p class="src" id="u-note"></p>
       <p class="src">Source: U.S. Energy Information Administration (EIA), <a href="https://www.eia.gov/uranium/marketing/" target="_blank" rel="noopener">Uranium Marketing Annual Report</a>, Table S1b. <a href="https://www.eia.gov/about/copyrights_reuse.php" target="_blank" rel="noopener">Public domain</a>.</p>
+
+      <h4 class="minor">EU uranium prices</h4>
+      <p class="sub">Weighted-average prices paid by EU utilities for natural uranium, by contract type, per pound U₃O₈ (<span class="cur-code">USD</span>). The Euratom Supply Agency's own euro figures per kg of uranium are shown under each value.</p>
+      <div class="tiles" id="esa-tiles" style="margin-top:16px"></div>
+      <p class="src">Source: Euratom Supply Agency (ESA), <a href="https://euratom-supply.ec.europa.eu/activities/market-observatory_en" target="_blank" rel="noopener">Market Observatory</a>. © European Union, <a href="https://commission.europa.eu/legal-notice_en" target="_blank" rel="noopener">CC BY 4.0</a>. Reformatted by GFI; euro values per pound converted by GFI with the ECB annual average rate.</p>
+
+      <div class="sec-head" style="margin-top:36px">
+        <div><h4 class="minor" style="margin:0 0 6px">Where the uranium comes from</h4><p class="sub">Share of natural uranium delivered to EU utilities and bought by U.S. reactor operators, by origin country.</p></div>
+        <div class="legend" id="origin-legend"></div>
+      </div>
+      <div class="chart" id="origin-chart"></div>
+      <p class="src">EU: Euratom Supply Agency, <a href="https://euratom-supply.ec.europa.eu/activities/market-observatory_en" target="_blank" rel="noopener">Market Observatory</a>, deliveries in tonnes of uranium (© European Union, CC BY 4.0; shares calculated by GFI). U.S.: EIA, <a href="https://www.eia.gov/uranium/marketing/" target="_blank" rel="noopener">Uranium Marketing Annual Report</a>, Table 3 (public domain); “United States” is domestic-origin uranium. EIA withholds some countries' figures to protect company data; these are included in “Other or withheld”.</p>
     </section>
 
     <section class="bess-section" id="bess" aria-labelledby="h-b">
       <div class="sec-head">
-        <div><h3 id="h-b">Battery storage (BESS)</h3><p class="sub">Capacity and project pipeline in the United States and the United Kingdom.</p></div>
+        <div><h3 id="h-b">Battery storage (BESS)</h3><p class="sub">Capacity and project pipeline in the United States, the United Kingdom, Germany and Australia.</p></div>
         <a class="linkbtn" href="bess.html">Open BESS Market Monitor &rarr;</a>
       </div>
       <div class="tiles" id="bess-tiles"></div>
-      <p class="src">Sources: EIA <a href="https://www.eia.gov/electricity/data/eia860m/" target="_blank" rel="noopener">Form EIA-860M</a> (public domain); UK Department for Energy Security and Net Zero, <a href="https://www.gov.uk/government/publications/renewable-energy-planning-database-monthly-extract" target="_blank" rel="noopener">Renewable Energy Planning Database</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p>
+      <p class="src">Sources: EIA <a href="https://www.eia.gov/electricity/data/eia860m/" target="_blank" rel="noopener">Form EIA-860M</a> (public domain); UK Department for Energy Security and Net Zero, <a href="https://www.gov.uk/government/publications/renewable-energy-planning-database-monthly-extract" target="_blank" rel="noopener">Renewable Energy Planning Database</a>. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. Bundesnetzagentur, <a href="https://www.marktstammdatenregister.de/MaStR/Datendownload" target="_blank" rel="noopener">Marktstammdatenregister</a>, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> (modified by GFI). AEMO, <a href="https://www.aemo.com.au/energy-systems/electricity/national-electricity-market-nem/nem-forecasting-and-planning/forecasting-and-planning-data/generation-information" target="_blank" rel="noopener">NEM Generation Information</a> (AEMO is the author of the source material; filtered and aggregated by GFI).</p>
     </section>
 
     <section class="bess-section" id="finland" aria-labelledby="h-fi">
@@ -129,7 +148,7 @@
       <p class="src" id="fi-src" hidden>Source: Fingrid Oyj, <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets <span id="fi-ids"></span>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: aggregated to daily values (Finnish time) by GFI.</p>
     </section>
   </main>
-  <script src="markets.js?v=2"></script>
+  <script src="markets.js?v=6"></script>
 
   <footer>
     <div class="foot-info">
@@ -151,5 +170,6 @@
       </nav>
     </div>
   </footer>
+  <script src="nav.js?v=1" defer></script>
 </body>
 </html>
