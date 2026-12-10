@@ -733,4 +733,8 @@
   loadFingrid();
   setInterval(loadFingrid, 10 * 60 * 1000);  // pick up the hourly update without a page reload
   load('data/bess/summary.json').then(renderBess).catch(function () { $('bess-tiles').innerHTML = ''; });
+
+  // shared chart helpers for power.js
+  window.GFIviz = { el: el, debounce: debounce, ticks: ticks, tooltip: tooltip, row: row, tile: tile, color: color,
+    nf0: nf0, nf1: nf1, MON: MON, delta: delta, pct: pct, hourChart: hourChart, hel: hel, load: load };
 })();

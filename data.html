@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Poppins:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="bess.css?v=4">
+  <link rel="stylesheet" href="bess.css?v=5">
 </head>
 <body>
   <header>
@@ -47,10 +47,10 @@
     <section class="bess-intro">
       <div>
         <h2>Energy Market Data<span class="beta">Beta</span></h2>
-        <p class="lead">Prices and market indicators for crude oil, energy imports, uranium and battery storage, built on open, legally redistributable public data and updated automatically.</p>
+        <p class="lead">Prices and market indicators for crude oil, energy imports, uranium, electricity and battery storage, built on open, legally redistributable public data and updated automatically.</p>
       </div>
       <div class="bess-meta">
-        <p>Jump to: <a href="#oil">Oil</a> · <a href="#imports">EU oil imports</a> · <a href="#dependency">Import dependency</a> · <a href="#uranium">Uranium</a> · <a href="#bess">BESS</a> · <a href="#finland">Finland</a></p>
+        <p>Jump to: <a href="#oil">Oil</a> · <a href="#imports">EU oil imports</a> · <a href="#dependency">Import dependency</a> · <a href="#uranium">Uranium</a> · <a href="#power">Electricity</a> · <a href="#bess">BESS</a> · <a href="#finland">Finland</a></p>
         <p><a href="sources.html">Data sources and licences &rarr;</a></p>
         <div class="seg" id="cur-switch" role="group" aria-label="Currency" style="margin-top:14px"><button type="button" data-c="USD" aria-pressed="true">USD $</button><button type="button" data-c="EUR" aria-pressed="false">EUR €</button></div>
         <p class="src" id="fx-note" hidden></p>
@@ -129,6 +129,43 @@
       <p class="src">EU: Euratom Supply Agency, <a href="https://euratom-supply.ec.europa.eu/activities/market-observatory_en" target="_blank" rel="noopener">Market Observatory</a>, deliveries in tonnes of uranium (© European Union, CC BY 4.0; shares calculated by GFI). U.S.: EIA, <a href="https://www.eia.gov/uranium/marketing/" target="_blank" rel="noopener">Uranium Marketing Annual Report</a>, Table 3 (public domain); “United States” is domestic-origin uranium. EIA withholds some countries' figures to protect company data; these are included in “Other or withheld”.</p>
     </section>
 
+    <section class="bess-section" id="power" aria-labelledby="h-pw">
+      <div class="sec-head">
+        <div><h3 id="h-pw">Electricity generation</h3><p class="sub">Net electricity generation by fuel in Finland, Germany, France, Italy, Spain and Poland, monthly.</p></div>
+      </div>
+      <div class="chart-controls" style="margin-top:0"><div class="seg" id="pm-country" role="group" aria-label="Country"></div><div class="seg" id="pm-range" role="group" aria-label="Time range"></div></div>
+      <div class="tiles" id="pm-tiles"></div>
+      <div class="legend" id="pm-legend" style="margin:28px 0 12px"></div>
+      <div class="chart" id="pm-chart"></div>
+      <h4 class="minor">Generation mix compared, last 12 months</h4>
+      <div class="legend" id="pm-share-legend" style="margin-bottom:12px"></div>
+      <div class="chart" id="pm-share"></div>
+      <p class="src"><span id="pm-note"></span> Source: Eurostat, <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_pem/default/table" target="_blank" rel="noopener">Net electricity generation by type of fuel – monthly data (nrg_cb_pem)</a>. <a href="https://ec.europa.eu/eurostat/web/main/help/copyright-notice" target="_blank" rel="noopener">Free re-use</a>. Fuels grouped and shares calculated by GFI.</p>
+
+      <h4 class="minor" style="margin-top:48px">Finland: production by source, last 7 days</h4>
+      <p class="sub">Hourly averages of real-time production and consumption, MW (Finnish time). <span id="fp-updated"></span></p>
+      <p class="empty" id="fp-soon">Coming soon: hourly production by source from Fingrid.</p>
+      <div id="fp-body" hidden>
+        <div class="tiles" id="fp-tiles" style="margin-top:16px"></div>
+        <div class="legend" id="fp-legend" style="margin:28px 0 12px"></div>
+        <div class="chart" id="fp-chart"></div>
+      </div>
+      <p class="src" id="fp-src" hidden>Fingrid publishes no real-time solar measurement, so solar power is included in “Other”, which GFI calculates as total production minus the listed sources. Source: Fingrid Oyj, <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets <span id="fp-ids"></span>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: averaged to hourly values by GFI.</p>
+
+      <h4 class="minor" style="margin-top:48px">Cross-border electricity flows</h4>
+      <p class="sub">Physical electricity flows to and from neighbouring countries and bidding zones, daily. <span id="fl-updated"></span></p>
+      <p class="empty" id="fl-soon">Coming soon: cross-border flows from the ENTSO-E Transparency Platform.</p>
+      <div id="fl-body" hidden>
+        <div class="chart-controls" style="margin-top:16px"><div class="seg" id="fl-country" role="group" aria-label="Country"></div></div>
+        <div class="tiles" id="fl-tiles"></div>
+        <div class="sec-head" style="margin-top:28px"><p class="sub" style="margin:0">Imports and exports by border, GWh, <span id="fl-period"></span></p><div class="legend" id="fl-legend"></div></div>
+        <div class="chart" id="fl-borders"></div>
+        <div class="sec-head" style="margin-top:28px"><p class="sub" style="margin:0">Daily net position, last 90 days, GWh</p><div class="legend" id="fl-daily-legend"></div></div>
+        <div class="chart" id="fl-daily"></div>
+      </div>
+      <p class="src" id="fl-src" hidden>Germany is the German-Luxembourg bidding zone. Borders with Great Britain and with countries outside ENTSO-E are not included. Source: <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">ENTSO-E Transparency Platform</a>, Cross-Border Physical Flows (12.1.G), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: summed to daily energy per border by GFI.</p>
+    </section>
+
     <section class="bess-section" id="bess" aria-labelledby="h-b">
       <div class="sec-head">
         <div><h3 id="h-b">Battery storage (BESS)</h3><p class="sub">Capacity and project pipeline in the United States, the United Kingdom, Germany and Australia.</p></div>
@@ -148,7 +185,8 @@
       <p class="src" id="fi-src" hidden>Source: Fingrid Oyj, <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets <span id="fi-ids"></span>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: aggregated to daily values (Finnish time) by GFI.</p>
     </section>
   </main>
-  <script src="markets.js?v=6"></script>
+  <script src="markets.js?v=7"></script>
+  <script src="power.js?v=2"></script>
 
   <footer>
     <div class="foot-info">

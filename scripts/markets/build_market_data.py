@@ -16,7 +16,7 @@ Euratom Supply Agency (ESA), Market Observatory (European Commission site, CC BY
 European Central Bank (free use with the ECB cited as source; modifications must be stated):
   USD/EUR reference rates, daily, monthly and annual averages - used to show prices in euros
 
-Writes data/markets/oil.json, data/markets/uranium.json, data/markets/eurostat.json and data/markets/fx.json.
+Writes data/markets/oil.json, data/markets/uranium.json, data/markets/eurostat.json, data/markets/power_mix.json and data/markets/fx.json.
 Run: python scripts/markets/build_market_data.py   (needs openpyxl)
 """
 from __future__ import annotations
@@ -267,6 +267,56 @@ def eurostat() -> dict:
                        "acknowledgement": "Source: Eurostat"}}
 
 
+POWER_GEOS = {"FI": "Finland", "DE": "Germany", "FR": "France", "IT": "Italy", "ES": "Spain", "PL": "Poland"}
+# Stack order = categorical colour slots 1-8 on the page. "other" is the remainder of the total.
+POWER_GROUPS = [("nuclear", "Nuclear", ["N9000"]), ("gas", "Natural gas", ["G3000"]), ("wind", "Wind", ["RA300"]),
+                ("solar", "Solar", ["RA400"]), ("other", "Oil and other", None), ("bio", "Bioenergy", ["CF_R"]),
+                ("hydro", "Hydro", ["RA100"]), ("coal", "Coal", ["C0000"])]
+POWER_DETAIL = ["N9000", "G3000", "RA300", "RA400", "CF_R", "RA100", "C0000", "O4000XBIO", "CF_NR_OTH",
+                "RA200", "RA500_5160", "X9900"]
+
+
+def power_mix() -> dict:
+    """Monthly net electricity generation by fuel (Eurostat nrg_cb_pem), GWh."""
+    q = "unit=GWH&" + "&".join(f"geo={g}" for g in POWER_GEOS) + "&sinceTimePeriod=2017-01"
+    d, keys, val = jsonstat("nrg_cb_pem", q)
+    months = keys["time"]
+    out = {}
+    for g, name in POWER_GEOS.items():
+        v = lambda s, t: val(freq="M", siec=s, unit="GWH", geo=g, time=t)
+        tot = {t: v("TOTAL", t) for t in months}
+        have = [t for t in months if tot[t]]
+        if not have:
+            continue
+        # The fuel breakdown is complete from a country-specific month (e.g. Italy 2022); earlier months are left out.
+        full = [t for t in have if sum(v(k, t) or 0 for k in POWER_DETAIL) >= 0.97 * tot[t]]
+        if not full:
+            continue
+        span = [t for t in months if full[0] <= t <= have[-1]]
+        series = {k: [] for k, _, _ in POWER_GROUPS}
+        for t in span:
+            known = 0.0
+            for k, _, codes in POWER_GROUPS:
+                if codes:
+                    x = sum(v(c, t) or 0 for c in codes) if tot[t] else None
+                    series[k].append(None if x is None else round(x, 1))
+                    known += x or 0
+            series["other"].append(round(max(tot[t] - known, 0), 1) if tot[t] else None)
+        out[g] = {"name": name, "from": span[0], "to": span[-1], "months": span,
+                  "total": [tot[t] for t in span], "groups": series}
+    if len(out) < 4:
+        raise RuntimeError("too few countries with generation data")
+    return {"dataset": "nrg_cb_pem", "updated": d.get("updated"), "unit": "GWh",
+            "groups": [[k, n] for k, n, _ in POWER_GROUPS], "countries": out,
+            "note": "Net electricity generation by fuel, monthly. Recent months are provisional. 'Oil and other' is the "
+                    "remainder of total generation: oil, non-renewable waste, geothermal and other fuels. Hydro includes "
+                    "pumped storage. Months before a country's complete fuel breakdown is published are left out.",
+            "source": {"name": "Eurostat, Net electricity generation by type of fuel - monthly data (nrg_cb_pem)",
+                       "url": "https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_pem/default/table", **ES_LICENCE,
+                       "acknowledgement": "Source: Eurostat",
+                       "changes": "Fuels grouped into eight categories and shares calculated by GFI."}}
+
+
 ECB_API = "https://data-api.ecb.europa.eu/service/data/EXR/{f}.USD.EUR.SP00.A?format=csvdata&detail=dataonly&startPeriod={start}"
 
 
@@ -335,6 +385,14 @@ def main():
     except Exception as e:
         ok = False
         print("Eurostat failed, keeping previous file:", e, file=sys.stderr)
+    try:
+        pm = power_mix()
+        pm["generated"] = now
+        (OUT / "power_mix.json").write_text(json.dumps(pm, separators=(",", ":")))
+        print("Power mix: " + ", ".join(f"{g} {c['from']}..{c['to']}" for g, c in pm["countries"].items()))
+    except Exception as e:
+        ok = False
+        print("Power mix failed, keeping previous file:", e, file=sys.stderr)
     try:
         fx = ecb_fx()
         fx["generated"] = now

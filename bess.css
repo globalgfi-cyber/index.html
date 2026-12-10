@@ -11,6 +11,9 @@
   --series-3: #00b894;    /* categorical slot 3 */
   --series-de: #00b894;   /* Germany = slot 3 */
   --series-au: #f2a600;   /* Australia = categorical slot 4 */
+  /* categorical slots 1-8 in fixed order (electricity generation by source) */
+  --cat-1: #257de0; --cat-2: #f47230; --cat-3: #00b894; --cat-4: #f2a600;
+  --cat-5: #ee7fac; --cat-6: #008a17; --cat-7: #6a4ce2; --cat-8: #ec4647;
   /* ordinal ramp for project stage (most mature = darkest) */
   --stage-operational: #0e3d7e;
   --stage-construction: #1b64be;
@@ -55,7 +58,7 @@
 
 /* Range switch + source lines */
 .chart-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 28px 0 12px; }
-.seg { display: inline-flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
 .seg button { font: inherit; font-size: .9rem; padding: 8px 14px; border: 0; background: #fff; color: var(--text-secondary); cursor: pointer; }
 .seg button + button { border-left: 1px solid #ccc; }
 .seg button[aria-pressed="true"] { background: var(--text-primary); color: #fff; }

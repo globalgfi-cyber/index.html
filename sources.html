@@ -149,6 +149,16 @@
           </dl>
         </article>
         <article class="lic-card">
+          <div class="lic-top"><h4>Electricity generation by fuel</h4><span class="status live">In use</span></div>
+          <dl>
+            <dt>Source</dt><dd>Eurostat – <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_pem/default/table" target="_blank" rel="noopener">nrg_cb_pem</a> (monthly net generation by fuel)</dd>
+            <dt>Licence</dt><dd><a href="https://ec.europa.eu/eurostat/web/main/help/copyright-notice" target="_blank" rel="noopener">Eurostat re-use policy</a> (Commission Decision 2011/833/EU)</dd>
+            <dt>Commercial use</dt><dd>Yes</dd>
+            <dt>Attribution</dt><dd>“Source: Eurostat”, with a link to the dataset; fuel grouping and shares stated as GFI's</dd>
+            <dt>Update frequency</dt><dd>Monthly</dd>
+          </dl>
+        </article>
+        <article class="lic-card">
           <div class="lic-top"><h4>USD/EUR exchange rates (euro prices)</h4><span class="status live">In use</span></div>
           <dl>
             <dt>Source</dt><dd>European Central Bank – <a href="https://data.ecb.europa.eu/data/datasets/EXR" target="_blank" rel="noopener">euro foreign exchange reference rates</a></dd>
@@ -159,9 +169,9 @@
           </dl>
         </article>
         <article class="lic-card">
-          <div class="lic-top"><h4>Finnish battery storage and imbalance price</h4><span class="status live">In use</span></div>
+          <div class="lic-top"><h4>Finnish battery storage, imbalance price and production by source</h4><span class="status live">In use</span></div>
           <dl>
-            <dt>Source</dt><dd>Fingrid Oyj – <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets 424, 398, 399, 319)</dd>
+            <dt>Source</dt><dd>Fingrid Oyj – <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets 424, 398, 399, 319; production and consumption 188, 191, 181, 201, 202, 205, 192, 193)</dd>
             <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></dd>
             <dt>Commercial use</dt><dd>Yes</dd>
             <dt>Attribution</dt><dd>“Source: Fingrid Oyj, Fingrid Open Data, CC BY 4.0”, with changes stated</dd>
@@ -169,13 +179,13 @@
           </dl>
         </article>
         <article class="lic-card">
-          <div class="lic-top"><h4>European electricity system data</h4><span class="status pending">Being set up</span></div>
+          <div class="lic-top"><h4>Cross-border electricity flows</h4><span class="status live">In use</span></div>
           <dl>
-            <dt>Source</dt><dd>ENTSO-E – <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">Transparency Platform</a> (only data on ENTSO-E's list of freely re-usable data)</dd>
-            <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></dd>
+            <dt>Source</dt><dd>ENTSO-E – <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">Transparency Platform</a>, Cross-Border Physical Flows (12.1.G)</dd>
+            <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, per ENTSO-E's list of data available for free re-use (item 18, physical flows)</dd>
             <dt>Commercial use</dt><dd>Yes</dd>
-            <dt>Attribution</dt><dd>“Source: ENTSO-E Transparency Platform”, with changes stated</dd>
-            <dt>Update frequency</dt><dd>Hourly</dd>
+            <dt>Attribution</dt><dd>“Source: ENTSO-E Transparency Platform”, with changes stated (summed to daily energy per border)</dd>
+            <dt>Update frequency</dt><dd>Daily</dd>
           </dl>
         </article>
       </div>
@@ -183,7 +193,7 @@
 
     <section class="bess-section" aria-labelledby="h-not">
       <div class="sec-head"><div><h3 id="h-not">Reviewed but not used</h3><p class="sub">These sources were considered but are not published here, because their terms do not allow free redistribution or have not yet been confirmed.</p></div></div>
-      <ul class="notused"><li><strong>Electricity day-ahead prices (ENTSO-E)</strong> – Not on ENTSO-E's list of freely re-usable data; the prices are owned by the power exchanges (e.g. Nord Pool). Would require their permission.</li><li><strong>Daily uranium spot price (UxC, TradeTech, Cameco)</strong> – Proprietary commercial price assessments.</li><li><strong>World Nuclear Association, OECD-NEA “Red Book”</strong> – Copyrighted; no open reuse licence.</li><li><strong>Monthly uranium spot price (IMF, via FRED)</strong> – IMF data requires permission for commercial re-use (copyright@imf.org).</li><li><strong>IEA statistics</strong> – Paid and subject to redistribution restrictions.</li><li><strong>China energy storage data (NEA, CNESA)</strong> – Paid or restricted.</li><li><strong>Open Electricity (Australia)</strong> – CC BY-NC 4.0, non-commercial only.</li><li><strong>Italy (Terna)</strong> – Reproduction allowed only for personal, non-commercial use.</li><li><strong>India (Central Electricity Authority)</strong> – BESS status reports are published, but no reuse licence is given (all rights reserved).</li><li><strong>Canada (AESO, IESO)</strong> – AESO allows only non-commercial use; IESO requires written permission.</li><li><strong>Chile (CNE Energía Abierta, Coordinador Eléctrico Nacional)</strong> – CNE allows only private, non-commercial use; Coordinador terms not found.</li><li><strong>Saudi Arabia and the United Arab Emirates</strong> – No open battery storage dataset found; EWEC (Abu Dhabi) grants no reuse licence.</li></ul>
+      <ul class="notused"><li><strong>Electricity day-ahead prices (ENTSO-E)</strong> – Not on ENTSO-E's list of freely re-usable data; the prices are owned by the power exchanges (e.g. Nord Pool). Would require their permission.</li><li><strong>Actual generation per production type, actual load and installed capacity (ENTSO-E)</strong> – Not on ENTSO-E's list of freely re-usable data; would require each transmission system operator's permission. Eurostat and Fingrid open data are used instead.</li><li><strong>Cross-border flows with Great Britain (ENTSO-E)</strong> – Data from the IFA and Nemo Link interconnectors is excluded from ENTSO-E's free re-use list.</li><li><strong>Daily uranium spot price (UxC, TradeTech, Cameco)</strong> – Proprietary commercial price assessments.</li><li><strong>World Nuclear Association, OECD-NEA “Red Book”</strong> – Copyrighted; no open reuse licence.</li><li><strong>Monthly uranium spot price (IMF, via FRED)</strong> – IMF data requires permission for commercial re-use (copyright@imf.org).</li><li><strong>IEA statistics</strong> – Paid and subject to redistribution restrictions.</li><li><strong>China energy storage data (NEA, CNESA)</strong> – Paid or restricted.</li><li><strong>Open Electricity (Australia)</strong> – CC BY-NC 4.0, non-commercial only.</li><li><strong>Italy (Terna)</strong> – Reproduction allowed only for personal, non-commercial use.</li><li><strong>India (Central Electricity Authority)</strong> – BESS status reports are published, but no reuse licence is given (all rights reserved).</li><li><strong>Canada (AESO, IESO)</strong> – AESO allows only non-commercial use; IESO requires written permission.</li><li><strong>Chile (CNE Energía Abierta, Coordinador Eléctrico Nacional)</strong> – CNE allows only private, non-commercial use; Coordinador terms not found.</li><li><strong>Saudi Arabia and the United Arab Emirates</strong> – No open battery storage dataset found; EWEC (Abu Dhabi) grants no reuse licence.</li></ul>
       <p class="src">Licence terms can change. Questions or corrections: <a href="contact.html">contact us</a>.</p>
     </section>
   </main>

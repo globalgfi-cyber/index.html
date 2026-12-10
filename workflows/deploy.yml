@@ -56,7 +56,12 @@ jobs:
         run: |
           python scripts/markets/build_market_data.py || echo "Market data update failed, publishing previous data"
           date +%s > data/.last_full
-      - name: Update Finnish battery storage and imbalance price data (Fingrid)
+      - name: Update cross-border electricity flows (ENTSO-E)
+        if: steps.mode.outputs.full == 'true'
+        env:
+          ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}
+        run: python scripts/markets/build_entsoe_flows.py || echo "ENTSO-E update failed, publishing previous data"
+      - name: Update Finnish battery storage, imbalance price and production data (Fingrid)
         env:
           FINGRID_API_KEY: ${{ secrets.FINGRID_API_KEY }}
         run: python scripts/markets/build_fingrid_data.py || echo "Fingrid update failed, publishing previous data"

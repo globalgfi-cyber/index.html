@@ -8,6 +8,9 @@ Datasets (all produced by Fingrid, licence "Creative Commons Attribution 4.0"):
 
 Needs the API key in the environment variable FINGRID_API_KEY (a GitHub Actions secret).
 Without a key the script does nothing and the page keeps showing its "coming soon" note.
+Also writes data/markets/fingrid_power.json: electricity production by source and consumption
+(datasets 188, 191, 181, 201, 202, 205, 192, 193), hourly averages for the last seven days.
+
 Writes data/markets/fingrid.json with daily aggregates (Finnish local dates) and hourly
 averages for the last 48 hours. Runs hourly: when a previous file exists it refetches only
 the last three days and merges them in.
@@ -40,6 +43,22 @@ DATASETS = {
     399: {"key": "charge", "name": "Battery energy storage systems charging power", "unit": "MW", "since": "2025-08-07"},
     319: {"key": "imbalance", "name": "Imbalance price", "unit": "EUR/MWh", "since": "2021-09-23"},
 }
+
+# Electricity production by source in Finland, real-time data (3 min, MW). Written to fingrid_power.json as
+# hourly averages for the last seven days. Fingrid publishes no real-time solar measurement, so solar is part
+# of "other", the remainder of total production.
+POWER = {
+    188: ("nuclear", "Nuclear power production - real-time data"),
+    191: ("hydro", "Hydro power production - real-time data"),
+    181: ("wind", "Wind power production - real-time data"),
+    201: ("chp_dh", "Cogeneration of district heating - real-time data"),
+    202: ("chp_ind", "Industrial cogeneration - real-time data"),
+    205: ("reserve", "Electricity production, reserve power plants and small-scale production - real-time data"),
+    192: ("production", "Electricity production in Finland - real-time data"),
+    193: ("consumption", "Electricity consumption in Finland - real-time data"),
+}
+POWER_OUT = ROOT / "data" / "markets" / "fingrid_power.json"
+POWER_DAYS = 7
 
 _last_call = 0.0
 
@@ -177,5 +196,47 @@ def main():
     OUT.write_text(json.dumps(result, separators=(",", ":")))
 
 
+def power(key: str) -> None:
+    now = dt.datetime.now(dt.timezone.utc).replace(second=0, microsecond=0)
+    start = (now - dt.timedelta(days=POWER_DAYS)).replace(minute=0)
+    try:
+        previous = json.loads(POWER_OUT.read_text())
+    except Exception:
+        previous = {}
+    out = {"generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "unit": "MW", "hourly": {}, "latest": {}, "datasets": {},
+           "source": {"name": "Fingrid Oyj, Fingrid Open Data", "url": "https://data.fingrid.fi/en/",
+                      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+                      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+                      "acknowledgement": "Source: Fingrid Oyj, Fingrid Open Data, CC BY 4.0",
+                      "changes": "Averaged to hourly values by GFI; 'other' (including solar) calculated by GFI as total "
+                                 "production minus the listed sources."}}
+    for ds, (k, name) in POWER.items():
+        out["datasets"][k] = {"id": ds, "name": name, "url": f"https://data.fingrid.fi/en/datasets/{ds}"}
+        try:
+            rows = fetch(ds, start, now, key)
+            pts = hourly(rows, start)
+            if len(pts) < 24:
+                raise RuntimeError(f"only {len(pts)} hours")
+            out["hourly"][k] = pts
+            last = max((r for r in rows if r.get("value") is not None), key=lambda r: r["startTime"])
+            out["latest"][k] = [last["startTime"], round(float(last["value"]), 1)]
+            print(f"Fingrid {ds} {k}: {len(rows)} rows, {len(pts)} hours, latest {out['latest'][k]}")
+        except Exception as e:
+            print(f"Fingrid {ds} failed: {e}", file=sys.stderr)
+            if k in previous.get("hourly", {}):
+                out["hourly"][k] = previous["hourly"][k]
+                out["latest"][k] = previous.get("latest", {}).get(k)
+    if not out["hourly"]:
+        print("No Fingrid production data fetched; keeping previous file.", file=sys.stderr)
+        return
+    POWER_OUT.write_text(json.dumps(out, separators=(",", ":")))
+
+
 if __name__ == "__main__":
     main()
+    key = os.environ.get("FINGRID_API_KEY", "").strip()
+    if key:
+        try:
+            power(key)
+        except Exception as e:
+            print("Fingrid production data failed:", e, file=sys.stderr)
