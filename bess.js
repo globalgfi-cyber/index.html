@@ -152,7 +152,7 @@
       });
     }
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   // ---------- Country analysis: horizontal stacked bars by stage ----------
@@ -208,7 +208,7 @@
       });
     }
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
 
     // table view (exact numbers)
     var head = '<tr><th>Country</th>' + STAGES.map(function (s) { return '<th>' + STAGE_LABEL[s] + ' (MW)</th>'; }).join('') +
@@ -313,6 +313,15 @@
   function debounce(fn, ms) {
     var t;
     return function () { clearTimeout(t); t = setTimeout(fn, ms || 120); };
+  }
+  function onWidth(fn) {  // redraw only when the width changes: phones fire resize when the address bar hides
+    var w = window.innerWidth;
+    window.addEventListener('resize', debounce(function () {
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      if (window.gfiHoldHeight) window.gfiHoldHeight();
+      fn();
+    }));
   }
 
   fetch('data/bess/summary.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (S) {

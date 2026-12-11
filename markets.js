@@ -13,6 +13,15 @@
 
   function el(tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; }
   function debounce(fn) { var t; return function () { clearTimeout(t); t = setTimeout(fn, 120); }; }
+  function onWidth(fn) {  // redraw only when the width changes: phones fire resize when the address bar hides
+    var w = window.innerWidth;
+    window.addEventListener('resize', debounce(function () {
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      if (window.gfiHoldHeight) window.gfiHoldHeight();
+      fn();
+    }));
+  }
   function parseDate(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, p[2] ? +p[2] : 15)); }
   function fmtDate(s) { var p = s.split('-'); return (p[2] ? +p[2] + ' ' : '') + MON[+p[1] - 1] + ' ' + p[0]; }
   function pct(a, b) { return b ? (a / b - 1) * 100 : null; }
@@ -213,7 +222,7 @@
       });
     });
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   // ---------------- Uranium ----------------
@@ -260,7 +269,7 @@
       });
     }
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
     $('u-note').textContent = (CUR.code === 'EUR' ? U.note.replace('Nominal dollars.', 'Nominal prices, converted to euros by GFI.') : U.note) +
       (U.release ? ' Latest release: ' + U.release + '.' : '');
   }
@@ -354,7 +363,7 @@
       });
     }
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   // ---------------- BESS summary ----------------
@@ -443,7 +452,7 @@
       });
     });
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
     var cs = Object.keys(I.countries).map(function (k) { return I.countries[k]; }).sort(function (a, b) { return b.price - a.price; });
     $('imp-ctitle').textContent = 'By importing country, ' + fmtDate(I.latest);
     $('imp-table').innerHTML = '<thead><tr><th scope="col">Country</th><th scope="col">Price (' + CUR.code + '/bbl)</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col" class="hide-sm">Volume (million bbl)</th></tr></thead><tbody>' +
@@ -522,7 +531,7 @@
       });
     });
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   var HEL = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Helsinki', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -577,7 +586,7 @@
       hit.addEventListener('mouseleave', function () { tip.hide(); cross.setAttribute('opacity', 0); });
     }
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   // ---------------- Finland: Fingrid (CC BY 4.0) ----------------
@@ -689,7 +698,7 @@
         hit.addEventListener('mouseleave', function () { tip.hide(); dot.setAttribute('opacity', 0); });
       }
       draw();
-      window.addEventListener('resize', debounce(draw));
+      onWidth(draw);
     }
     document.querySelectorAll('#fi-range button').forEach(function (bt) {
       bt.addEventListener('click', function () {
@@ -699,7 +708,7 @@
       });
     });
     drawBess();
-    window.addEventListener('resize', debounce(drawBess));
+    onWidth(drawBess);
     lineChart($('fi-cap'), cap.map(function (d) { return [d.d, d.mw]; }), C.wti, 'Installed battery storage capacity in Finland, MW',
       function (p) { return row(C.wti, 'Capacity', nf0.format(p[1]) + ' MW'); });
     var imbBy = {}; imb.forEach(function (d) { imbBy[d.d] = d; });
@@ -728,7 +737,7 @@
   function loadFingrid() {
     fetch('data/markets/fingrid.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('fingrid'); return r.json(); })
-      .then(function (F) { if (F.generated !== fgStamp) { fgStamp = F.generated; renderFingrid(F); } })
+      .then(function (F) { if (F.generated !== fgStamp) { if (fgStamp && window.gfiHoldHeight) window.gfiHoldHeight(); fgStamp = F.generated; renderFingrid(F); } })
       .catch(function () { /* no key yet: keep the 'coming soon' note */ });
   }
   loadFingrid();
@@ -737,5 +746,5 @@
 
   // shared chart helpers for power.js
   window.GFIviz = { el: el, debounce: debounce, ticks: ticks, tooltip: tooltip, row: row, tile: tile, color: color,
-    nf0: nf0, nf1: nf1, MON: MON, delta: delta, pct: pct, hourChart: hourChart, hel: hel, load: load };
+    nf0: nf0, nf1: nf1, MON: MON, delta: delta, pct: pct, hourChart: hourChart, hel: hel, load: load, onWidth: onWidth };
 })();

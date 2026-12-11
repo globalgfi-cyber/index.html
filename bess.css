@@ -27,12 +27,12 @@
   padding: clamp(64px, 9vw, 130px) var(--pad) 48px;
 }
 .bess-intro h2 {
-  font-family: 'Manrope', sans-serif; font-weight: 500;
+  font-family: 'Liter', sans-serif; font-weight: 400;
   font-size: clamp(2.2rem, 4.2vw, 4.4rem); letter-spacing: -0.03em; line-height: 1.12;
 }
 .beta {
   display: inline-block; vertical-align: middle; margin-left: 12px;
-  font-family: 'Poppins', sans-serif; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+  font-family: 'Liter', sans-serif; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
   padding: 4px 10px; border: 1px solid #bbb; border-radius: 999px; color: var(--text-secondary);
 }
 .bess-meta { align-self: end; color: var(--text-secondary); line-height: 1.7; font-size: 1rem; }
@@ -44,7 +44,7 @@
   margin-bottom: 28px;
 }
 .bess-section h3 {
-  font-family: 'Manrope', sans-serif; font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  font-family: 'Liter', sans-serif; font-weight: 400; font-size: clamp(1.5rem, 2.4vw, 2.2rem);
   letter-spacing: -0.02em;
 }
 .bess-section .sub { color: var(--text-secondary); font-size: .95rem; max-width: 60ch; margin-top: 6px; }
@@ -53,7 +53,7 @@
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .tile { padding: 24px; background: #f6f6f8; border-radius: 4px; }
 .tile .k { font-size: .85rem; color: var(--text-secondary); }
-.tile .v { font-family: 'Manrope', sans-serif; font-size: clamp(2rem, 3.2vw, 3rem); letter-spacing: -0.02em; margin-top: 6px; }
+.tile .v { font-family: 'Liter', sans-serif; font-size: clamp(2rem, 3.2vw, 3rem); letter-spacing: -0.02em; margin-top: 6px; }
 .tile .d { font-size: .85rem; color: var(--text-secondary); margin-top: 4px; }
 
 /* Range switch + source lines */
@@ -73,7 +73,7 @@
 /* Charts */
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart text { pointer-events: none; font-family: 'Poppins', sans-serif; font-size: 12px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.chart text { pointer-events: none; font-family: 'Liter', sans-serif; font-size: 12px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .chart .lbl { fill: var(--text-primary); font-size: 12px; }
 .tip {
   position: absolute; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .12s;
@@ -82,7 +82,7 @@
   font-variant-numeric: tabular-nums;
 }
 .tip.on { opacity: 1; }
-.tip b { font-family: 'Manrope', sans-serif; font-weight: 500; font-size: .95rem; }
+.tip b { font-family: 'Liter', sans-serif; font-weight: 400; font-size: .95rem; }
 .tip .row { display: flex; justify-content: space-between; gap: 16px; }
 .tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
 .tip i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
@@ -117,7 +117,7 @@
 
 /* Sources */
 .sources { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
-.sources h4 { font-family: 'Manrope', sans-serif; font-weight: 500; font-size: 1.15rem; margin-bottom: 8px; }
+.sources h4 { font-family: 'Liter', sans-serif; font-weight: 400; font-size: 1.15rem; margin-bottom: 8px; }
 .sources p, .notes li { color: var(--text-secondary); line-height: 1.6; font-size: .92rem; }
 .sources a { color: var(--text-primary); }
 .notes { margin-top: 28px; padding-left: 18px; }
@@ -133,7 +133,7 @@
 
 .src a { color: var(--text-secondary); text-decoration: underline; }
 
-.minor { font-family: 'Manrope', sans-serif; font-weight: 500; font-size: 1.05rem; margin: 36px 0 8px; }
+.minor { font-family: 'Liter', sans-serif; font-weight: 400; font-size: 1.05rem; margin: 36px 0 8px; }
 .dep-row { cursor: default; }
 @media (max-width: 800px) { #dep-fuel { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } #dep-fuel button { border-left: 0; border-top: 1px solid #ccc; } #dep-fuel button:nth-child(-n+2) { border-top: 0; } #dep-fuel button:nth-child(2n) { border-left: 1px solid #ccc; } }
 .table-wrap { overflow-x: auto; }
@@ -143,7 +143,7 @@
 .lic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .lic-card { background: #f5f5f7; border-radius: 6px; padding: 24px; }
 .lic-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-.lic-card h4 { font-family: 'Manrope', sans-serif; font-weight: 500; font-size: 1.15rem; line-height: 1.3; }
+.lic-card h4 { font-family: 'Liter', sans-serif; font-weight: 400; font-size: 1.15rem; line-height: 1.3; }
 .status { flex: none; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .status.live { background: #0e3d7e; color: #fff; }
 .status.pending { border: 1px solid #bbb; color: var(--text-secondary); }

@@ -10,3 +10,15 @@
     dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) set(false); });
   });
 })();
+
+// Keep the page height steady for a moment while charts or tables redraw. iPhone Safari does not
+// preserve the scroll position when content shrinks, so a redraw near the bottom could jump the page.
+window.gfiHoldHeight = function () {
+  var b = document.body;
+  b.style.minHeight = b.scrollHeight + 'px';
+  clearTimeout(b._gfiHold);
+  b._gfiHold = setTimeout(function () { b.style.minHeight = ''; }, 400);
+};
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('.seg, .chart-controls, #more')) window.gfiHoldHeight();
+}, true);

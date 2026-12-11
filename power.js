@@ -5,7 +5,7 @@
   var V = window.GFIviz;
   if (!V) return;
   var el = V.el, ticks = V.ticks, tooltip = V.tooltip, row = V.row, tile = V.tile, color = V.color,
-    nf0 = V.nf0, nf1 = V.nf1, MON = V.MON, delta = V.delta, pct = V.pct, debounce = V.debounce;
+    nf0 = V.nf0, nf1 = V.nf1, MON = V.MON, delta = V.delta, pct = V.pct, debounce = V.debounce, onWidth = V.onWidth;
   var $ = function (id) { return document.getElementById(id); };
   var CAT = [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return color('--cat-' + i); });
   var ORDER = ['FI', 'DE', 'FR', 'IT', 'ES', 'PL'];
@@ -129,7 +129,7 @@
         var s = last12(c), y = r * rowH + (rowH - bh) / 2, x = 0;
         var lbl = el('text', { x: -10, y: y + bh / 2 + 4, 'text-anchor': 'end', class: 'lbl' }, g);
         lbl.textContent = P.countries[c].name;
-        if (c === cur) lbl.setAttribute('font-weight', '600');
+        if (c === cur) lbl.setAttribute('style', 'fill:' + color('--text-primary'));
         keys.forEach(function (k) {
           var w = s[k] / s.total * iw;
           if (w <= 0) return;
@@ -150,7 +150,7 @@
     segButtons('pm-range', [['36', '3 years'], ['all', 'Since ' + P.countries[cur].from.slice(0, 4)]], range, function (r) { range = r; drawMonthly(); });
     $('pm-note').textContent = P.note + ' Italy: complete fuel breakdown from ' + (P.countries.IT ? mlabel(P.countries.IT.from) : '2022') + '.';
     all();
-    window.addEventListener('resize', debounce(function () { drawMonthly(); drawShare(); }));
+    onWidth(function () { drawMonthly(); drawShare(); });
   }
 
   // ---------------- Finland: production by source, hourly (Fingrid) ----------------
@@ -240,7 +240,7 @@
       hit.addEventListener('mouseleave', function () { tip.hide(); cross.setAttribute('opacity', 0); });
     }
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   // ---------------- Cross-border physical flows (ENTSO-E) ----------------
@@ -341,7 +341,7 @@
     }
     segButtons('fl-country', codes.map(function (c) { return [c, E.countries[c].name]; }), cur, function (c) { cur = c; keep(c); draw(); });
     draw();
-    window.addEventListener('resize', debounce(draw));
+    onWidth(draw);
   }
 
   V.load('data/markets/power_mix.json').then(renderMix)
