@@ -317,6 +317,224 @@ def power_mix() -> dict:
                        "changes": "Fuels grouped into eight categories and shares calculated by GFI."}}
 
 
+# Bio-waste and packaging page. Eurostat allows commercial re-use only for EU, EFTA and official candidate countries,
+# so the country lists are limited to those (e.g. Kosovo and the UK are left out).
+WASTE_GEOS = EU27 + ["IS", "LI", "NO", "CH", "AL", "BA", "GE", "MD", "ME", "MK", "RS", "TR", "UA"]
+WASTE_OPS = {"GEN": "generated", "RCY_M": "recycling", "RCY_C_D": "compost", "DSP_I_RCV_E": "incineration",
+             "DSP_L_OTH": "landfill"}
+FOOD_SECTORS = [("HH", "Households"), ("I55_I56_N-S_FOOD", "Restaurants and food services"),
+                ("G46_G47_FOOD", "Retail and distribution"), ("C10_C11", "Food manufacturing"),
+                ("A01_A03_FOOD", "Primary production")]
+COMEXT = "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?format=JSON&lang=EN&{q}"
+BAG_CODES = {"392321": "Polyethylene sacks and bags", "392329": "Sacks and bags of other plastics"}
+
+
+def _series(d, keys, val, geos, **fix):
+    names = d["dimension"]["geo"]["category"]["label"]
+    years = keys["time"]
+    out = {}
+    for g in geos:
+        if g not in names:
+            continue
+        v = [val(geo=g, time=y, **fix) for y in years]
+        if any(x is not None for x in v):
+            out[g] = v
+    return [int(y) for y in years], out, names
+
+
+def _comext(q: str):
+    d = json.loads(get(COMEXT.format(q=q)))
+    if "error" in d and d["error"]:
+        raise RuntimeError(f"Comext: {d['error']}")
+    return d
+
+
+def waste() -> dict:
+    geos = ["EU27_2020"] + WASTE_GEOS
+    gq = "&".join(f"geo={g}" for g in geos)
+    names = {}
+
+    # municipal waste by treatment, kg per person
+    q = gq + "&unit=KG_HAB&" + "&".join(f"wst_oper={o}" for o in WASTE_OPS) + "&sinceTimePeriod=2000"
+    d, keys, val = jsonstat("env_wasmun", q)
+    mun = {}
+    for code, key in WASTE_OPS.items():
+        years, ser, nm = _series(d, keys, val, geos, freq="A", unit="KG_HAB", wst_oper=code)
+        mun[key] = ser
+        names.update(nm)
+    if "EU27_2020" not in mun["compost"]:
+        raise RuntimeError("no EU composting values")
+    municipal = {"dataset": "env_wasmun", "updated": d.get("updated"), "years": years, "kg_per_person": mun}
+
+    # food waste by sector, kg per person
+    q = gq + "&unit=KG_HAB&" + "&".join(f"nace_r2={s}" for s, _ in FOOD_SECTORS + [("TOT", "")])
+    d, keys, val = jsonstat("env_wasfw", q)
+    fw = {}
+    for code, _ in FOOD_SECTORS + [("TOT", "Total")]:
+        fyears, ser, nm = _series(d, keys, val, geos, freq="A", unit="KG_HAB", nace_r2=code,
+                                  wst_oper="COL", waste="W091_092_101_FD")
+        fw[code] = ser
+        names.update(nm)
+    food = {"dataset": "env_wasfw", "updated": d.get("updated"), "years": fyears, "sectors": FOOD_SECTORS,
+            "kg_per_person": fw}
+
+    # lightweight plastic carrier bags (< 50 microns), bags per person
+    d, keys, val = jsonstat("env_waspcb", gq + "&unit=NR_HAB&thickness=MCM_LT50")
+    byears, bser, nm = _series(d, keys, val, geos, freq="A", unit="NR_HAB", thickness="MCM_LT50")
+    names.update(nm)
+    bags = {"dataset": "env_waspcb", "updated": d.get("updated"), "years": byears, "per_person": bser, "target": 40,
+            "target_note": "Directive (EU) 2015/720: no more than 40 lightweight bags per person a year by the end of 2025."}
+
+    # plastic packaging: recycling rate and waste generated
+    d, keys, val = jsonstat("env_waspac", gq + "&waste=W150102&wst_oper=RCY&wst_oper=GEN&unit=PC&unit=KG_HAB&sinceTimePeriod=2005")
+    pyears, rate, nm = _series(d, keys, val, geos, freq="A", waste="W150102", wst_oper="RCY", unit="PC")
+    _, gen, _ = _series(d, keys, val, geos, freq="A", waste="W150102", wst_oper="GEN", unit="KG_HAB")
+    _, rkg, _ = _series(d, keys, val, geos, freq="A", waste="W150102", wst_oper="RCY", unit="KG_HAB")
+    names.update(nm)
+    pack = {"dataset": "env_waspac", "updated": d.get("updated"), "years": pyears, "recycling_rate": rate,
+            "generated_kg": gen, "recycled_kg": rkg, "target": 50,
+            "target_note": "Directive (EU) 2018/852: at least 50 % of plastic packaging waste recycled by the end of 2025, 55 % by 2030."}
+
+    # all plastic waste (every sector and households): treatment in the country, and waste generated per person
+    fate_ops = {"RCV_R": "recycled", "RCV_E": "energy", "DSP_I": "incinerated", "DSP_L_OTH": "landfill", "RCV_B": "backfill"}
+    d, keys, val = jsonstat("env_wastrt", gq + "&waste=W074&unit=T&hazard=HAZ_NHAZ")
+    fyrs = [int(y) for y in keys["time"]]
+    fate = {}
+    for code in ["TRT"] + list(fate_ops):
+        _, ser, nm = _series(d, keys, val, geos, freq="A", waste="W074", unit="T", hazard="HAZ_NHAZ", wst_oper=code)
+        fate[fate_ops.get(code, "treated")] = ser
+        names.update(nm)
+    d2, keys2, val2 = jsonstat("env_wasgen", gq + "&waste=W074&unit=KG_HAB&unit=T&hazard=HAZ_NHAZ&nace_r2=TOTAL_HH")
+    gyrs, gser, nm = _series(d2, keys2, val2, geos, freq="A", waste="W074", unit="KG_HAB", hazard="HAZ_NHAZ", nace_r2="TOTAL_HH")
+    _, gton, _ = _series(d2, keys2, val2, geos, freq="A", waste="W074", unit="T", hazard="HAZ_NHAZ", nace_r2="TOTAL_HH")
+    names.update(nm)
+    if "EU27_2020" not in fate["treated"]:
+        raise RuntimeError("no EU plastic waste treatment values")
+    plastic = {"datasets": ["env_wastrt", "env_wasgen"], "updated": d.get("updated"), "years": fyrs, "tonnes": fate,
+               "gen_years": gyrs, "generated_kg": gser, "generated_t": gton,
+               "note": "Separately collected plastic waste from all sectors and households (waste category W074). Plastic "
+                       "in mixed household waste is counted in other categories. Treatment covers waste treated in the "
+                       "country, including imported waste; waste exported for treatment is not included."}
+
+    # EU imports of plastic sacks and bags from outside the EU (EU as declaring area, HS 6-digit)
+    this_year = dt.date.today().year
+    pq = "reporter=EU27_2020&flow=1&freq=A&" + "&".join(f"product={c}" for c in BAG_CODES)
+    t = _comext(pq + "&partner=EXT_EU27_2020&indicators=VALUE_IN_EUROS&indicators=QUANTITY_IN_100KG&sinceTimePeriod=2012")
+    tk = {k: sorted(t["dimension"][k]["category"]["index"], key=t["dimension"][k]["category"]["index"].get) for k in t["id"]}
+    def tval(**kw):
+        pos = 0
+        for k, n in zip(t["id"], t["size"]):
+            pos = pos * n + (t["dimension"][k]["category"]["index"][kw[k]] if k in kw else 0)
+        return t["value"].get(str(pos))
+    tyears = [y for y in tk["time"] if int(y) < this_year]
+    total = {c: {"value_eur": [tval(product=c, indicators="VALUE_IN_EUROS", time=y) for y in tyears],
+                 "tonnes": [None if (x := tval(product=c, indicators="QUANTITY_IN_100KG", time=y)) is None else round(x / 10)
+                            for y in tyears]} for c in BAG_CODES}
+    last = tyears[-1]
+    partners = {}
+    for c in BAG_CODES:
+        p = _comext(f"reporter=EU27_2020&flow=1&freq=A&product={c}&indicators=VALUE_IN_EUROS&time={last}")
+        cat = p["dimension"]["partner"]["category"]
+        inv = {v: k for k, v in cat["index"].items()}
+        rows = [(inv[int(k)], v) for k, v in p["value"].items()]
+        intra = set(EU27) | {"GR", "EU", "EA"}  # Comext codes Greece as GR
+        rows = [(k, v) for k, v in rows if "_" not in k and k not in intra and not k.startswith("Q") and v]
+        rows.sort(key=lambda r: -r[1])
+        partners[c] = [[k, re.sub(r"\s*\(.*\)$", "", cat["label"][k]), round(v)] for k, v in rows[:40]]
+    if not any(total["392321"]["value_eur"]):
+        raise RuntimeError("no bag import values")
+    trade = {"dataset": "DS-045409", "updated": t.get("updated"), "years": [int(y) for y in tyears], "codes": BAG_CODES,
+             "imports": total, "partners_year": int(last), "partners": partners,
+             "note": "Imports into the EU from outside the EU, as declared by EU member states. Compostable bags have no "
+                     "customs code of their own; most fall under 'other plastics' (HS 3923 29) together with other bags."}
+
+    keep = set(geos)
+    names = {g: ("EU-27" if g == "EU27_2020" else re.sub(r"\s*\(.*\)$", "", n)) for g, n in names.items() if g in keep}
+    return {"names": names, "municipal": municipal, "food": food, "bags": bags, "packaging": pack, "plastic": plastic, "trade": trade,
+            "source": {"name": "Eurostat", "url": "https://ec.europa.eu/eurostat/data/database", **ES_LICENCE,
+                       "acknowledgement": "Source: Eurostat",
+                       "changes": "Countries selected, values rounded and charted by GFI. Only EU, EFTA and candidate "
+                                  "countries are shown, as Eurostat's re-use policy requires for commercial use."}}
+
+
+WAW_PAGE = "https://datacatalog.worldbank.org/search/dataset/0039597/what-a-waste-global-database"
+WAW_FILE = ("https://datacatalogfiles.worldbank.org/ddh-published/0039597/DR0095901/"
+            "What_a_Waste_3.0_COUNTRY_Dataset_&_Codebook.xlsx")
+WAW_REGIONS = {"E. Asia & Pacific": "East Asia & Pacific", "Eur. & Cent. Asia": "Europe & Central Asia",
+               "L. Amer. & the Caribbean": "Latin America & Caribbean", "Mid. East & N. Africa": "Middle East & North Africa",
+               "N. Amer.": "North America", "S. Asia": "South Asia", "Sub-Saharan Africa": "Sub-Saharan Africa"}
+# composition and treatment groups (fractions of municipal solid waste by weight)
+WAW_COMP = [("food", "Food and organic", ["food_organic_waste"]), ("green", "Garden waste", ["yard_garden_green_waste"]),
+            ("paper", "Paper and cardboard", ["paper_cardboard"]), ("plastic", "Plastic", ["plastic"]),
+            ("glass", "Glass", ["glass"]), ("metal", "Metal", ["metal"])]
+WAW_TREAT = [("recycling", "Recycling", ["recycling"]), ("compost", "Composting and digestion", ["compost", "anaerobic_digestion"]),
+             ("incineration", "Incineration", ["incineration", "rdf"]),
+             ("landfill", "Landfill", ["sanitary_landfill_landfill_gas_system", "controlled_landfill", "landfill_unspecified"]),
+             ("dump", "Open dump", ["open_dumpsite"]), ("other", "Other treatment", ["mbt", "other"])]
+
+
+def global_waste() -> dict:
+    """World Bank What a Waste 3.0, country level (CC BY 4.0)."""
+    wb = openpyxl.load_workbook(io.BytesIO(get(WAW_FILE)), read_only=True, data_only=True)
+    rows = list(wb["Country dataset"].iter_rows(values_only=True))
+    keys = [k.strip() if isinstance(k, str) else k for k in rows[1]]  # second row holds the machine names
+    col = {k: i for i, k in enumerate(keys) if k}
+    years = {}  # (iso3, measurement) -> year of the measurement
+    for r in wb["Codebook"].iter_rows(min_row=2, values_only=True):
+        if r and r[1] and r[3] and isinstance(r[8], (int, float)):
+            years[(r[1], r[3])] = int(r[8])
+
+    def num(r, k):
+        v = r[col[k]] if k in col else None
+        return float(v) if isinstance(v, (int, float)) else None
+
+    def year_of(iso, prefix, names):
+        ys = [years.get((iso, prefix + n + "_percent")) for n in names]
+        ys = [y for y in ys if y]
+        return max(ys) if ys else None
+
+    countries = {}
+    for r in rows[2:]:
+        iso = r[col["iso3c"]]
+        if not iso or r[col["region_id"]] not in WAW_REGIONS:
+            continue
+        c = {"name": str(r[col["country_name"]]).strip(), "region": WAW_REGIONS[r[col["region_id"]]]}
+        for y in (2022, 2030, 2050):
+            t = num(r, f"msw_total_msw_generated_tonnes_year_projected_{y}")
+            kg = num(r, f"msw_total_msw_generated_kg_per_cap_per_day_projected_{y}")
+            if t is not None:
+                c[f"t{y}"] = round(t)
+            if kg is not None:
+                c[f"kg{y}"] = round(kg * 365, 1)  # kg per person a year
+        comp = {g: sum(num(r, f"composition_msw_{n}_percent") or 0 for n in ns) for g, _, ns in WAW_COMP}
+        if any(num(r, f"composition_msw_{n}_percent") is not None for _, _, ns in WAW_COMP for n in ns):
+            c["comp"] = {g: round(v * 100, 1) for g, v in comp.items()}
+            c["comp_year"] = year_of(iso, "composition_msw_", ["food_organic_waste", "plastic", "paper_cardboard"])
+        tr = {g: sum(num(r, f"waste_treatment_{n}_percent") or 0 for n in ns) for g, _, ns in WAW_TREAT}
+        if any(num(r, f"waste_treatment_{n}_percent") is not None for _, _, ns in WAW_TREAT for n in ns):
+            c["treat"] = {g: round(v * 100, 1) for g, v in tr.items()}
+            c["treat_year"] = year_of(iso, "waste_treatment_", [n for _, _, ns in WAW_TREAT for n in ns])
+        epr = r[col["epr_(1)_packaging"]] if "epr_(1)_packaging" in col else None
+        drs = r[col["drs_operational_status"]] if "drs_operational_status" in col else None
+        c["epr_packaging"] = epr == "Yes"
+        c["drs"] = drs if isinstance(drs, str) else None
+        countries[iso] = c
+    if len(countries) < 150 or sum(1 for c in countries.values() if "t2022" in c) < 150:
+        raise RuntimeError("too few countries in What a Waste data")
+    return {"countries": countries, "regions": sorted(set(WAW_REGIONS.values())),
+            "composition_groups": [[g, n] for g, n, _ in WAW_COMP], "treatment_groups": [[g, n] for g, n, _ in WAW_TREAT],
+            "note": "Waste generated is the World Bank's estimate for 2022 (and projections for 2030 and 2050), so all "
+                    "countries share the same year. Composition and treatment shares come from each country's latest "
+                    "measurement; the year is shown with each value.",
+            "source": {"name": "World Bank, What a Waste 3.0 Global Database (country level)", "url": WAW_PAGE,
+                       "licence": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+                       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+                       "citation": "Cook, E., Ionkova, K., Bhada-Tata, P., Yadav, S. and Van Woerden, F. 2026. What a Waste 3.0: "
+                                   "Global Snapshot of Solid Waste Management Toward Circularity until 2050. Country dataset. "
+                                   "Washington, DC: World Bank Group.",
+                       "changes": "Categories grouped, units converted to kg per person a year, regional averages calculated by GFI."}}
+
+
 ECB_API = "https://data-api.ecb.europa.eu/service/data/EXR/{f}.USD.EUR.SP00.A?format=csvdata&detail=dataonly&startPeriod={start}"
 
 
@@ -337,6 +555,17 @@ def ecb_fx() -> dict:
                        "licence_url": "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
                        "acknowledgement": "Source: European Central Bank",
                        "changes": "Euro prices are calculated by GFI by dividing U.S. dollar prices by the ECB USD/EUR reference rate of the same day, month or year."}}
+
+
+def plain(o):
+    """Removes < and > from every text in the data. The waste page puts names into HTML."""
+    if isinstance(o, str):
+        return o.replace("<", "").replace(">", "")
+    if isinstance(o, list):
+        return [plain(x) for x in o]
+    if isinstance(o, dict):
+        return {plain(k): plain(v) for k, v in o.items()}
+    return o
 
 
 def main():
@@ -393,6 +622,23 @@ def main():
     except Exception as e:
         ok = False
         print("Power mix failed, keeping previous file:", e, file=sys.stderr)
+    try:
+        w = plain(waste())
+        w["generated"] = now
+        (OUT / "waste.json").write_text(json.dumps(w, separators=(",", ":")))
+        print(f"Waste: municipal to {w['municipal']['years'][-1]}, bags to {w['bags']['years'][-1]}, "
+              f"packaging to {w['packaging']['years'][-1]}, trade to {w['trade']['years'][-1]}")
+    except Exception as e:
+        ok = False
+        print("Waste failed, keeping previous file:", e, file=sys.stderr)
+    try:
+        gw = plain(global_waste())
+        gw["generated"] = now
+        (OUT / "global_waste.json").write_text(json.dumps(gw, separators=(",", ":")))
+        print(f"Global waste (World Bank): {len(gw['countries'])} countries")
+    except Exception as e:
+        ok = False
+        print("Global waste failed, keeping previous file:", e, file=sys.stderr)
     try:
         fx = ecb_fx()
         fx["generated"] = now
