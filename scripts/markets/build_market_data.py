@@ -33,6 +33,8 @@ import openpyxl
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "markets"
+# WTI and Brent spot prices are credited to a private data provider. Keep False until the EIA confirms they may be redistributed.
+PUBLISH_OIL = False
 UA = {"User-Agent": "Mozilla/5.0 (GFI Energy Market Data; open-data pipeline)"}
 LEAF = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={s}&f={f}"
 MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
@@ -572,23 +574,26 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     ok = True
-    try:
-        oil = {"generated": now, "unit": "USD per barrel", "series": {}}
-        for key, code, name in (("wti", "RWTC", "WTI (Cushing, Oklahoma)"), ("brent", "RBRTE", "Brent (Europe)")):
-            daily, monthly = oil_daily(code), oil_monthly(code)
-            if len(daily) < 100:
-                raise RuntimeError(f"too few daily values for {code}")
-            cutoff = (dt.date.fromisoformat(daily[-1][0]) - dt.timedelta(days=5 * 366)).isoformat()
-            oil["series"][key] = {"name": name, "code": code,
-                                  "daily": [d for d in daily if d[0] >= cutoff],  # last 5 years daily
-                                  "monthly": monthly}
-            print(f"{code}: {len(daily)} daily, {len(monthly)} monthly, latest {daily[-1]}")
-        oil["source"] = {"name": "U.S. Energy Information Administration, Spot Prices for Crude Oil",
-                         "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm", **EIA_LICENCE}
-        (OUT / "oil.json").write_text(json.dumps(oil, separators=(",", ":")))
-    except Exception as e:
-        ok = False
-        print("Oil failed, keeping previous file:", e, file=sys.stderr)
+    if PUBLISH_OIL:
+        try:
+            oil = {"generated": now, "unit": "USD per barrel", "series": {}}
+            for key, code, name in (("wti", "RWTC", "WTI (Cushing, Oklahoma)"), ("brent", "RBRTE", "Brent (Europe)")):
+                daily, monthly = oil_daily(code), oil_monthly(code)
+                if len(daily) < 100:
+                    raise RuntimeError(f"too few daily values for {code}")
+                cutoff = (dt.date.fromisoformat(daily[-1][0]) - dt.timedelta(days=5 * 366)).isoformat()
+                oil["series"][key] = {"name": name, "code": code,
+                                      "daily": [d for d in daily if d[0] >= cutoff],  # last 5 years daily
+                                      "monthly": monthly}
+                print(f"{code}: {len(daily)} daily, {len(monthly)} monthly, latest {daily[-1]}")
+            oil["source"] = {"name": "U.S. Energy Information Administration, Spot Prices for Crude Oil",
+                             "url": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm", **EIA_LICENCE}
+            (OUT / "oil.json").write_text(json.dumps(oil, separators=(",", ":")))
+        except Exception as e:
+            ok = False
+            print("Oil failed, keeping previous file:", e, file=sys.stderr)
+    else:
+        (OUT / "oil.json").unlink(missing_ok=True)  # also removes the copy restored from the previous run
     try:
         u = uranium()
         u["generated"] = now

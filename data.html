@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Energy Market Data | GFI Global Frontier Insight Oy</title>
-  <meta name="description" content="Open energy market data: crude oil (WTI, Brent), uranium prices and battery storage (BESS) markets.">
+  <meta name="description" content="Open energy market data: EU oil import prices, energy import dependency, uranium prices, electricity and battery storage (BESS) markets.">
   <link rel="icon" href="images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,36 +48,19 @@
     <section class="bess-intro">
       <div>
         <h2>Energy Market Data<span class="beta">Beta</span></h2>
-        <p class="lead">Prices and market indicators for crude oil, energy imports, uranium, electricity and battery storage, built on open, legally redistributable public data and updated automatically.</p>
+        <p class="lead">Prices and market indicators for energy imports, uranium, electricity and battery storage, built on open, legally redistributable public data and updated automatically.</p>
       </div>
       <div class="bess-meta">
-        <p>Jump to: <a href="#oil">Oil</a> · <a href="#imports">EU oil imports</a> · <a href="#dependency">Import dependency</a> · <a href="#uranium">Uranium</a> · <a href="#power">Electricity</a> · <a href="#bess">BESS</a> · <a href="#finland">Finland</a></p>
+        <p>Jump to: <a href="#imports">EU oil imports</a> · <a href="#dependency">Import dependency</a> · <a href="#uranium">Uranium</a> · <a href="#power">Electricity</a> · <a href="#bess">BESS</a> · <a href="#finland">Finland</a></p>
         <p><a href="sources.html">Data sources and licences &rarr;</a></p>
         <div class="seg" id="cur-switch" role="group" aria-label="Currency" style="margin-top:14px"><button type="button" data-c="USD" aria-pressed="true">USD $</button><button type="button" data-c="EUR" aria-pressed="false">EUR €</button></div>
         <p class="src" id="fx-note" hidden></p>
       </div>
     </section>
 
-    <section class="bess-section" id="oil" aria-labelledby="h-oil">
-      <div class="sec-head">
-        <div><h3 id="h-oil">Crude oil</h3><p class="sub">WTI and Brent spot prices, <span class="cur-code">USD</span> per barrel.</p></div>
-      </div>
-      <div class="tiles" id="oil-tiles"></div>
-      <div class="chart-controls">
-        <div class="seg" id="oil-range" role="group" aria-label="Time range">
-          <button type="button" data-r="1y" aria-pressed="true">1 year</button>
-          <button type="button" data-r="5y" aria-pressed="false">5 years</button>
-          <button type="button" data-r="all" aria-pressed="false">Since 1986</button>
-        </div>
-        <div class="legend" id="oil-legend"></div>
-      </div>
-      <div class="chart" id="oil-chart"></div>
-      <p class="src">Source: U.S. Energy Information Administration (EIA), <a href="https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm" target="_blank" rel="noopener">Spot Prices for Crude Oil</a>. <a href="https://www.eia.gov/about/copyrights_reuse.php" target="_blank" rel="noopener">Public domain</a>. Daily prices; “Since 1986” shows monthly averages.</p>
-    </section>
-
     <section class="bess-section" id="imports" aria-labelledby="h-imp">
       <div class="sec-head">
-        <div><h3 id="h-imp">EU crude oil import prices</h3><p class="sub">Average cost of crude oil imported into the EU (CIF), compared with the Brent spot price. <span class="cur-code">USD</span> per barrel, monthly.</p></div>
+        <div><h3 id="h-imp">EU crude oil import prices</h3><p class="sub">Average cost of crude oil imported into the EU (CIF). <span class="cur-code">USD</span> per barrel, monthly.</p></div>
       </div>
       <div class="tiles" id="imp-tiles"></div>
       <div class="chart-controls">
@@ -91,7 +74,7 @@
       <h4 class="minor" id="imp-ctitle"></h4>
       <div class="table-wrap"><table class="ctable" id="imp-table"></table></div>
       <p class="src" id="imp-note"></p>
-      <p class="src">Source: Eurostat, <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_ti_coifpm/default/table" target="_blank" rel="noopener">Crude oil imports by field of production – monthly data (nrg_ti_coifpm)</a>; Brent monthly average: U.S. Energy Information Administration (public domain). Eurostat data re-used under the <a href="https://ec.europa.eu/eurostat/web/main/help/copyright-notice" target="_blank" rel="noopener">Eurostat re-use policy</a>. Euro values converted by GFI. Eurostat has no responsibility for the modified data.</p>
+      <p class="src">Source: Eurostat, <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_ti_coifpm/default/table" target="_blank" rel="noopener">Crude oil imports by field of production – monthly data (nrg_ti_coifpm)</a>. Eurostat data re-used under the <a href="https://ec.europa.eu/eurostat/web/main/help/copyright-notice" target="_blank" rel="noopener">Eurostat re-use policy</a>. Euro values converted by GFI. Eurostat has no responsibility for the modified data.</p>
     </section>
 
     <section class="bess-section" id="dependency" aria-labelledby="h-dep">
@@ -186,7 +169,7 @@
       <p class="src" id="fi-src" hidden>Source: Fingrid Oyj, <a href="https://data.fingrid.fi/en/" target="_blank" rel="noopener">Fingrid Open Data</a> (datasets <span id="fi-ids"></span>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: aggregated to daily values (Finnish time) by GFI.</p>
     </section>
   </main>
-  <script src="markets.js?v=9"></script>
+  <script src="markets.js?v=10"></script>
   <script src="power.js?v=4"></script>
 
   <footer>

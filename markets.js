@@ -379,21 +379,21 @@
   // ---------------- EU crude oil import prices (Eurostat) ----------------
   function renderImports(E, O) {
     var I = E.import_prices, eu = I.eu;
-    var brent = {}; O.series.brent.monthly.forEach(function (d) { brent[d[0]] = d[1]; });
+    var brent = {}; if (O) O.series.brent.monthly.forEach(function (d) { brent[d[0]] = d[1]; });
     var last = eu[eu.length - 1], ya = eu.filter(function (d) { return d[0] === (+last[0].slice(0, 4) - 1) + last[0].slice(4); })[0];
     var b = brent[last[0]];
     $('imp-tiles').innerHTML =
       tile('EU import price, ' + fmtDate(last[0]), CUR.s + nf2.format(last[1]), 'per barrel, CIF' + (ya ? ' · ' + delta(pct(last[1], ya[1])) + ' 1Y' : '')) +
-      tile('Brent, same month', b != null ? CUR.s + nf2.format(b) : '–', 'Monthly average spot price') +
-      tile('Import price vs Brent', b != null ? (last[1] >= b ? '+' + CUR.s : '−' + CUR.s) + nf2.format(Math.abs(last[1] - b)) : '–', 'Per barrel') +
+      (!O ? '' : tile('Brent, same month', b != null ? CUR.s + nf2.format(b) : '–', 'Monthly average spot price') +
+      tile('Import price vs Brent', b != null ? (last[1] >= b ? '+' + CUR.s : '−' + CUR.s) + nf2.format(Math.abs(last[1] - b)) : '–', 'Per barrel')) +
       tile('Countries reporting', String(Object.keys(I.countries).length), 'Published values for ' + fmtDate(last[0]));
-    $('imp-legend').innerHTML = '<span><i style="background:' + C.eu + '"></i>EU import price</span><span><i style="background:' + C.brent + '"></i>Brent spot</span>';
+    $('imp-legend').innerHTML = !O ? '' : '<span><i style="background:' + C.eu + '"></i>EU import price</span><span><i style="background:' + C.brent + '"></i>Brent spot</span>';
     var box = $('imp-chart'), tip = tooltip(box), range = '5y';
     function draw() {
       box.querySelectorAll('svg').forEach(function (n) { n.remove(); });
       var s1 = eu.slice(range === '5y' ? -60 : 0);
       var first = s1[0][0], lastM = s1[s1.length - 1][0];
-      var s2 = O.series.brent.monthly.filter(function (d) { return d[0] >= first && d[0] <= lastM; });
+      var s2 = !O ? [] : O.series.brent.monthly.filter(function (d) { return d[0] >= first && d[0] <= lastM; });
       var Wd = box.clientWidth, H = Wd < 600 ? 250 : 320, m = { t: 14, r: Wd < 600 ? 44 : 96, b: 28, l: 44 };
       var iw = Wd - m.l - m.r, ih = H - m.t - m.b;
       var all = s1.concat(s2).map(function (d) { return d[1]; });
@@ -402,7 +402,7 @@
       var t0 = +parseDate(first), t1 = +parseDate(lastM);  // numbers, so t0 + x stays numeric
       var X = function (s) { return (parseDate(s) - t0) / (t1 - t0) * iw; };
       var Y = function (v) { return ih - (v - y0) / (y1 - y0) * ih; };
-      var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': 'EU crude oil import price compared with Brent, ' + CUR.code + ' per barrel' });
+      var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': 'EU crude oil import price' + (O ? ' compared with Brent, ' : ', ') + CUR.code + ' per barrel' });
       box.insertBefore(svg, box.firstChild);
       var g = el('g', { transform: 'translate(' + m.l + ',' + m.t + ')' }, svg);
       yt.forEach(function (v, i) {
@@ -436,7 +436,7 @@
         de.setAttribute('cx', bx); de.setAttribute('cy', Y(best[1])); de.setAttribute('opacity', 1);
         if (bv != null) { db.setAttribute('cx', bx); db.setAttribute('cy', Y(bv)); db.setAttribute('opacity', 1); } else db.setAttribute('opacity', 0);
         var bb = box.getBoundingClientRect();
-        tip.show('<b>' + fmtDate(best[0]) + '</b>' + row(C.eu, 'EU import', CUR.s + nf2.format(best[1])) + row(C.brent, 'Brent', bv != null ? CUR.s + nf2.format(bv) : '–'),
+        tip.show('<b>' + fmtDate(best[0]) + '</b>' + row(C.eu, 'EU import', CUR.s + nf2.format(best[1])) + (O ? row(C.brent, 'Brent', bv != null ? CUR.s + nf2.format(bv) : '–') : ''),
           (bx + m.l) * (r.width / Wd) + r.left - bb.left, (ev.touches ? ev.touches[0].clientY : ev.clientY) - bb.top);
       }
       hit.addEventListener('mousemove', move);
@@ -722,13 +722,14 @@
     if (!FX && CUR.code === 'EUR') CUR = { code: 'USD', s: '$' };  // no rates: fall back to dollars
     setupCurrency(FX);
     var T = FX && CUR.code === 'EUR' ? fxTools(FX) : null;
-    var oilP = load('data/markets/oil.json');
-    oilP.then(function (O) { renderOil(T ? toEurOil(O, T) : O); })
+    // spot prices are shown only if the page has the oil section
+    var oilP = $('oil-chart') ? load('data/markets/oil.json') : Promise.resolve(null);
+    if ($('oil-chart')) oilP.then(function (O) { renderOil(T ? toEurOil(O, T) : O); })
       .catch(function () { $('oil-tiles').innerHTML = '<p class="empty">Oil data could not be loaded.</p>'; });
     load('data/markets/uranium.json').then(function (U) { renderUranium(T ? toEurUranium(U, T) : U); renderUraniumMore(U, T); })
       .catch(function () { $('u-tiles').innerHTML = '<p class="empty">Uranium data could not be loaded.</p>'; });
     Promise.all([load('data/markets/eurostat.json'), oilP]).then(function (r) {
-      renderImports(T ? toEurImports(r[0], T) : r[0], T ? toEurOil(r[1], T) : r[1]); renderDependency(r[0]);
+      renderImports(T ? toEurImports(r[0], T) : r[0], T && r[1] ? toEurOil(r[1], T) : r[1]); renderDependency(r[0]);
     }).catch(function (e) { console.error(e); $('imp-tiles').innerHTML = '<p class="empty">Eurostat data could not be loaded.</p>'; });
   });
 
