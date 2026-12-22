@@ -308,6 +308,15 @@
     $('notes').innerHTML = S.meta.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
     var d = new Date(S.meta.generated);
     $('updated').textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    // countries whose source could not be read this time: say that their data is older
+    var old = Object.keys(srcs).filter(function (c) { return !srcs[c].file; }).map(function (c) {
+      var f = srcs[c].fetched;
+      return S.meta.countries[c] + (f ? ' (' + new Date(f).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ')' : '');
+    });
+    if (old.length) {
+      $('stale').textContent = 'Except ' + old.join(', ') + ': the source could not be reached, so data from an earlier update is shown.';
+      $('stale').hidden = false;
+    }
   }
 
   function debounce(fn, ms) {

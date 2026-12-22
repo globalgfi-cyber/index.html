@@ -645,10 +645,19 @@ def main():
     projects = validate(projects)
     projects.sort(key=lambda p: (-p["mw"], p["n"]))
 
+    # Date of the last successful fetch per source, so the page can say when older data is shown.
+    prev_src = {}
+    if (OUT / "summary.json").exists():
+        prev_src = json.loads((OUT / "summary.json").read_text()).get("meta", {}).get("sources", {})
+
+    def source_status(c):
+        if c in fetched:
+            return {**fetched[c], "fetched": now}
+        return {"file": None, "note": "previous data kept", "fetched": prev_src.get(c, {}).get("fetched")}
+
     meta = {
         "generated": now,
-        "sources": {c: {**SOURCES[c], **fetched.get(c, {"file": None, "note": "previous data kept"})}
-                    for c in SOURCES},
+        "sources": {c: {**SOURCES[c], **source_status(c)} for c in SOURCES},
         "countries": {"US": "United States", "GB": "United Kingdom", "DE": "Germany", "AU": "Australia"},
         "status_labels": {"operational": "Operational", "construction": "Under construction",
                           "consented": "Consented", "planning": "In planning"},

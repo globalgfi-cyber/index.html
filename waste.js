@@ -271,7 +271,11 @@
     var c = items.filter(function (d) { return d.k !== EUK; }).sort(function (a, b) { return b.v - a.v; })[0];
     return tile(label || 'Highest', c ? fmt(c.v) : 'n/a', c ? name(c.k) + ', ' + c.y + ' · choose a country above to compare' : '');
   }
-  function lowTile(items, fmt) {
+  function lowTile(items, fmt, unit) {
+    var none = items.filter(function (d) { return d.k !== EUK && d.v < 1; });
+    if (unit && none.length > 1) {  // several countries at about zero: do not single one out
+      return tile('Less than 1 ' + unit, none.length + ' countries', none.map(function (d) { return name(d.k) + (d.old ? ' (' + d.y + ')' : ''); }).join(', '));
+    }
     var c = items.filter(function (d) { return d.k !== EUK; }).sort(function (a, b) { return a.v - b.v; })[0];
     return tile('Lowest', c ? fmt(c.v) : 'n/a', c ? name(c.k) + ', ' + c.y + ' · choose a country above to compare' : '');
   }
@@ -289,7 +293,7 @@
     $('bio-tiles').innerHTML =
       tile('EU-27, ' + Y, kg(eu), 'Per person · ' + delta(eu10 ? (eu / eu10 - 1) * 100 : null) + ' vs ' + (Y - 10)) +
       tile('Share of municipal waste', gen ? nf0.format(eu / gen * 100) + ' %' : 'n/a', 'EU-27, of ' + kg(gen) + ' generated per person') +
-      (cur ? tile(name(cur), mine ? kg(mine.v) : 'n/a', mine ? 'Per person, ' + mine.y + ' · rank ' + rankOf(R.items, cur) : 'No data for this country') : lowTile(R.items, kg)) +
+      (cur ? tile(name(cur), mine ? kg(mine.v) : 'n/a', mine ? 'Per person, ' + mine.y + ' · rank ' + rankOf(R.items, cur) : 'No data for this country') : lowTile(R.items, kg, 'kg')) +
       tile('Highest', best ? kg(best.v) : 'n/a', best ? name(best.k) + ', ' + best.y : '');
     $('bio-year').textContent = Y;
     hbars($('bio-bars'), R.items, {
